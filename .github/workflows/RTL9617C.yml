@@ -1,0 +1,80 @@
+# SPDX-License-Identifier: MIT
+# CI 项目（仿 OpenWRT-CI-ipq6000 的 QCA-6.18.yml）
+name: RTL9617C
+
+on:
+  workflow_dispatch:
+    inputs:
+      PROFILE:
+        description: '机型（all=全部机型一起编）'
+        required: true
+        default: 'tianyi_tyfza1_2p5g'
+        type: choice
+        options:
+          - all
+          - youhua_pt1500_h10_2p5g
+          - youhua_pt1500_h01_2p5g
+          - youhua_pt1570_h10_cu_2p5g
+          - youhua_pt1570_h10_ct_2p5g
+          - youhua_pt1570_r10_4ge
+          - tianyi_tyfza1_2p5g
+          - tianyi_tyfza1_4ge
+          - tianyi_tyfza1_2p5g_asic
+          - tianyi_tyfza1_4ge_asic
+          - tianyi_tyfca1_2p5g
+      PACKAGE:
+        description: '手动调整插件包，多个请用\n符号隔开。'
+        required: false
+        type: string
+      TEST:
+        description: '仅输出配置文件，不编译固件。'
+        default: false
+        required: false
+        type: boolean
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  config:
+    name: ${{matrix.CONFIG}}
+    strategy:
+      fail-fast: false
+      matrix:
+        CONFIG: [RTL9617C]
+        SOURCE: [lyq1996/rtl9617c-openwrt]
+        BRANCH: [refactor]
+
+    # 调用公用编译核心 WRT-CORE.yml
+    uses: ./.github/workflows/WRT-CORE.yml
+    secrets: inherit
+    with:
+      # 编译配置（Config/RTL9617C.txt + Config/GENERAL.txt）
+      WRT_CONFIG: ${{matrix.CONFIG}}
+      # 机型
+      WRT_PROFILE: ${{inputs.PROFILE}}
+      # 默认主题（argon，Packages.sh 从 jerrykuku 拉）
+      WRT_THEME: argon
+      # 默认主机名
+      WRT_NAME: RTL9617C
+      # 默认 WIFI 名称（2.4G / 5G）
+      WRT_SSID_2G: WiFi-4G
+      WRT_SSID_5G: WiFi-5G
+      # 默认 WIFI 密码走仓库 Secret WRT_WORD，不写进仓库
+      # 默认地址（LAN）
+      WRT_IP: 10.0.0.1
+      # 默认密码，仅作提示，修改无用
+      WRT_PW: 无
+      # 源码链接
+      WRT_REPO: https://github.com/${{matrix.SOURCE}}.git
+      # 源码分支
+      WRT_BRANCH: ${{matrix.BRANCH}}
+      # 源码名称
+      WRT_SOURCE: ${{matrix.SOURCE}}
+      # 插件调整
+      WRT_PACKAGE: ${{inputs.PACKAGE}}
+      # 仅输出配置文件
+      WRT_TEST: ${{inputs.TEST}}
+
+      CI_NAME: ${{github.workflow}}

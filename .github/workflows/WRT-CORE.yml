@@ -1,0 +1,374 @@
+# 云编译公用核心（仿 OpenWRT-CI-ipq6000 的 WRT-CORE.yml，
+# 针对 RTL9617C 上游的 feeds/工具链缓存/honk 做了适配）
+name: WRT-CORE
+
+on:
+  workflow_call:
+    inputs:
+      WRT_CONFIG:
+        required: true
+        type: string
+      WRT_PROFILE:
+        required: false
+        type: string
+        default: 'all'
+      WRT_THEME:
+        required: true
+        type: string
+      WRT_NAME:
+        required: true
+        type: string
+      WRT_SSID_2G:
+        required: true
+        type: string
+      WRT_SSID_5G:
+        required: true
+        type: string
+      WRT_IP:
+        required: true
+        type: string
+      WRT_PW:
+        required: true
+        type: string
+      WRT_REPO:
+        required: true
+        type: string
+      WRT_BRANCH:
+        required: true
+        type: string
+      WRT_SOURCE:
+        required: false
+        type: string
+      WRT_PACKAGE:
+        required: false
+        type: string
+      WRT_TEST:
+        required: false
+        type: string
+      CI_NAME:
+        required: false
+        type: string
+
+env:
+  WRT_CONFIG: ${{inputs.WRT_CONFIG}}
+  WRT_PROFILE: ${{inputs.WRT_PROFILE}}
+  WRT_THEME: ${{inputs.WRT_THEME}}
+  WRT_NAME: ${{inputs.WRT_NAME}}
+  WRT_SSID_2G: ${{inputs.WRT_SSID_2G}}
+  WRT_SSID_5G: ${{inputs.WRT_SSID_5G}}
+  WRT_WORD: ${{secrets.WRT_WORD}}
+  WRT_IP: ${{inputs.WRT_IP}}
+  WRT_PW: ${{inputs.WRT_PW}}
+  WRT_REPO: ${{inputs.WRT_REPO}}
+  WRT_BRANCH: ${{inputs.WRT_BRANCH}}
+  WRT_SOURCE: ${{inputs.WRT_SOURCE}}
+  WRT_PACKAGE: ${{inputs.WRT_PACKAGE}}
+  WRT_TEST: ${{inputs.WRT_TEST}}
+  WRT_DIR: 'wrt'
+  CI_NAME: ${{inputs.CI_NAME}}
+  TZ: Asia/Shanghai
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  core:
+    name: ${{inputs.WRT_SOURCE}}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout Projects
+        uses: actions/checkout@main
+
+      # 上次编译 4 小时 55 分后 No space left on device（all 机型 10 份
+      # rootfs + honk/OpenClash/FTTR 的 Rust/Go 构建目录太吃磁盘）。
+      # 照 ipq6000 项目先用 free-disk-space 腾盘：删 swap/android/dotnet/
+      # haskell/tool-cache 和一堆预装包。llvm 不能删，wfo 固件和 honk 要用，
+      # init 脚本随后会 apt 装齐 clang/llvm。
+      - name: Free Disk Space
+        uses: endersonmenezes/free-disk-space@v2
+        with:
+          remove_android: true
+          remove_dotnet: true
+          remove_haskell: true
+          remove_tool_cache: true
+          remove_swap: true
+          remove_packages: "azure-cli google-cloud-cli microsoft-edge-stable google-chrome-stable firefox postgresql* temurin-* mysql* dotnet-sdk-*"
+          remove_packages_one_command: true
+          remove_folders: "/usr/share/swift /usr/share/miniconda /usr/share/az* /usr/local/share/chromium /usr/local/share/powershell /usr/lib/jvm /opt/microsoft"
+          testing: false
+
+      - name: Initialization Environment
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          # runner 默认没装 dos2unix（首构建即挂于此，exit 127），用 sed 去 CRLF
+          sed -i 's/\r$//' "$GITHUB_WORKSPACE/Scripts/init_build_environment.sh"
+          bash "$GITHUB_WORKSPACE/Scripts/init_build_environment.sh"
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          sudo timedatectl set-timezone "Asia/Shanghai"
+          df -hT / | tail -1
+
+      - name: Initialization Values
+        run: |
+          echo "WRT_DATE=$(TZ=UTC-8 date +"%y.%m.%d-%H.%M")" >> $GITHUB_ENV
+          echo "WRT_MARK=${GITHUB_REPOSITORY%%/*}" >> $GITHUB_ENV
+          echo "WRT_INFO=${WRT_SOURCE%%/*}" >> $GITHUB_ENV
+          echo "WRT_TARGET=$(grep -m 1 -oP '^CONFIG_TARGET_\K[\w]+(?=\=y)' ./Config/$WRT_CONFIG.txt)" >> $GITHUB_ENV
+          echo "WRT_KVER=none" >> $GITHUB_ENV
+          echo "WRT_LIST=none" >> $GITHUB_ENV
+          echo "机型: $WRT_PROFILE / 配置: $WRT_CONFIG / 源码: $WRT_REPO@$WRT_BRANCH"
+
+      - name: Clone Code
+        run: |
+          git clone --depth=1 --single-branch --branch $WRT_BRANCH $WRT_REPO ./wrt/
+          cd ./wrt/ && echo "WRT_HASH=$(git log -1 --pretty=format:'%h')" >> $GITHUB_ENV
+          git log -1 --pretty=format:'上游提交: %h %ci %s%n'
+
+      - name: Check Scripts
+        run: |
+          find ./Scripts ./Config -maxdepth 1 -type f \( -name "*.txt" -o -name "*.sh" \) -exec sed -i 's/\r$//' {} \; -exec chmod +x {} \;
+
+      # RTL9617C 有几个包只能以 feed 形式接入，必须在 feeds update 前写好
+      - name: Custom Feeds
+        run: |
+          cd ./wrt/
+          $GITHUB_WORKSPACE/Scripts/Feeds.sh
+
+      - name: Update Feeds
+        run: |
+          cd ./wrt/
+          ./scripts/feeds update -a
+          # crysister/rtl9617c-packages 以 git submodule 聚合子仓库，递归拉齐
+          if [ -f feeds/rtl9617c/.gitmodules ]; then
+            (cd feeds/rtl9617c && git submodule update --init --recursive)
+          fi
+          if [ -x feeds/rtl9617c/apply-luci-patches.sh ]; then
+            ./feeds/rtl9617c/apply-luci-patches.sh || true
+          fi
+          ./scripts/feeds install -a
+          if [ -d feeds/rtl9617c ]; then
+            ./scripts/feeds install -a -f -p rtl9617c
+          fi
+
+      - name: Custom Packages
+        run: |
+          cd ./wrt/package/
+          $GITHUB_WORKSPACE/Scripts/Packages.sh
+          $GITHUB_WORKSPACE/Scripts/Handles.sh
+
+      # honk 需要钉版 Rust：stable 编 honk-core，nightly 编 eBPF 对象，
+      # 版本从检出的 honk 源码里读（rust-toolchain.toml / pins.env）
+      - name: Install Rust Toolchains for honk
+        run: |
+          set -euo pipefail
+          HONK_SRC="wrt/feeds/daeuniverse/honk/src"
+          [ -f "$HONK_SRC/rust-toolchain.toml" ] || { echo "::error::honk 源码缺失（Packages.sh 没检出）"; exit 1; }
+          STABLE="$(grep -oP '^channel\s*=\s*"\K[^"]+' "$HONK_SRC/rust-toolchain.toml")"
+          NIGHTLY="$(grep -oP '^channel\s*=\s*"\K[^"]+' "$HONK_SRC/crates/honk-ebpf/rust-toolchain.toml")"
+          source "$HONK_SRC/.github/ci/pins.env"
+          echo "honk Rust stable: $STABLE, nightly: $NIGHTLY, bpf-linker: $BPF_LINKER_VERSION"
+          export PATH="$HOME/.cargo/bin:$PATH"
+          rustup toolchain install "$STABLE" --target aarch64-unknown-linux-musl
+          # --component 只认一个值，多个组件要逗号连在一起
+          rustup toolchain install "$NIGHTLY" --component rust-src,llvm-tools
+          rustup default "$STABLE"
+          curl -fsSL --retry 3 -o /tmp/bpf-linker.tar.zst \
+            "https://github.com/aya-rs/bpf-linker/releases/download/v${BPF_LINKER_VERSION}/bpf-linker-x86_64-unknown-linux-musl.tar.zst"
+          echo "${BPF_LINKER_SHA256}  /tmp/bpf-linker.tar.zst" | sha256sum -c -
+          mkdir -p "$HOME/.cargo/bin"
+          zstd -dc /tmp/bpf-linker.tar.zst | tar -xf - -C "$HOME/.cargo/bin"
+          cargo --version && rustc --version && bpf-linker --version
+
+      - name: Custom Settings
+        run: |
+          . $GITHUB_WORKSPACE/Scripts/function.sh
+          cd ./wrt/
+          generate_config && cat .config
+          $GITHUB_WORKSPACE/Scripts/Settings.sh
+          if ! make defconfig > /tmp/defconfig.log 2>&1; then
+            echo "::error::make defconfig 失败"
+            tail -80 /tmp/defconfig.log
+            exit 1
+          fi
+          if grep -q "changes choice state" /tmp/defconfig.log; then
+            echo "::error::defconfig 出现 choice state 冲突，符号被静默抹掉"
+            grep -n -B2 "changes choice state" /tmp/defconfig.log
+            exit 1
+          fi
+          $GITHUB_WORKSPACE/Scripts/Validate.sh
+
+      # 工具链缓存：指纹算法与上游一致（Scripts/toolchain-fingerprint.sh），
+      # 命中就跳过 tools + 工具链编译（省 20~40 分钟）
+      - name: Toolchain Fingerprint
+        id: tc
+        if: env.WRT_TEST != 'true'
+        run: bash "$GITHUB_WORKSPACE/Scripts/toolchain-fingerprint.sh" "$GITHUB_WORKSPACE/wrt"
+
+      - name: Restore Toolchain Cache
+        id: tc_cache
+        if: env.WRT_TEST != 'true'
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            wrt/staging_dir/host
+            wrt/staging_dir/toolchain-*
+            wrt/build_dir/toolchain-*
+            wrt/build_dir/host
+          key: toolchain-v3-${{ steps.tc.outputs.fingerprint }}
+          restore-keys: |
+            toolchain-v2-${{ steps.tc.outputs.fingerprint }}
+            toolchain-${{ steps.tc.outputs.fingerprint }}
+
+      - name: Refresh Toolchain Cache Timestamps
+        if: env.WRT_TEST != 'true' && steps.tc_cache.outputs.cache-matched-key != ''
+        run: |
+          cd ./wrt/
+          DIRS="staging_dir/host build_dir/host"
+          for d in staging_dir/toolchain-* build_dir/toolchain-*; do [ -d "$d" ] && DIRS="$DIRS $d"; done
+          # 戳记推到未来同一个时刻，否则 tmp/.build 比 .prepared 新，
+          # make 会判定工具链要重编（上游实测过的坑）
+          FUT=$(date -d 'now + 6 hours' '+%Y-%m-%d %H:%M:%S')
+          find $DIRS -type f \
+            ! -path '*/stamp/*' ! -name '.built*' ! -name '.configured*' \
+            ! -name '.prepared*' ! -name '.installed*' \
+            -exec touch -h {} + 2>/dev/null || true
+          find $DIRS \( -path '*/stamp/*' -o -name '.built*' -o -name '.configured*' \
+               -o -name '.prepared*' -o -name '.installed*' \) \
+            -exec touch -h -d "$FUT" {} + 2>/dev/null || true
+          for f in staging_dir/.prepared staging_dir/host/.prepared; do
+            [ -e "$f" ] && touch -h -d "$FUT" "$f" || true
+          done
+          echo "工具链缓存已恢复，戳记推到 $FUT"
+
+      - name: Cache Dependencies
+        id: deps_cache
+        if: env.WRT_TEST != 'true'
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            ./wrt/.ccache
+            ./wrt/dl
+          key: ${{ env.WRT_TARGET }}-deps-${{ hashFiles('Config/*.txt', 'Scripts/Packages.sh') }}-${{ env.WRT_DATE }}
+          restore-keys: |
+            ${{ env.WRT_TARGET }}-deps-${{ hashFiles('Config/*.txt', 'Scripts/Packages.sh') }}-
+            ${{ env.WRT_TARGET }}-deps-
+
+      - name: Download Packages
+        if: env.WRT_TEST != 'true'
+        run: |
+          cd ./wrt/
+          make download -j8
+          # 只删 dl/ 顶层的残缺文件，go-mod-cache 里的小文件不能动
+          find dl -maxdepth 1 -type f -size -1024c -exec rm -f {} + || true
+
+      # 工具链先单独编完并立刻存缓存，再编固件。单机型冷编实测编译步
+      # 超过 5 小时，逼近 GitHub 单 job 6 小时硬上限；缓存保存若排在
+      # 编译之后，超时被硬杀时存不下来，下一轮还是冷编。dl/ccache 同理，
+      # 下载完就显式存，不靠 post 步。
+      - name: Save Dependencies Cache
+        if: env.WRT_TEST != 'true' && steps.deps_cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            ./wrt/.ccache
+            ./wrt/dl
+          key: ${{ env.WRT_TARGET }}-deps-${{ hashFiles('Config/*.txt', 'Scripts/Packages.sh') }}-${{ env.WRT_DATE }}
+
+      - name: Build Toolchain
+        if: env.WRT_TEST != 'true'
+        run: |
+          cd ./wrt/
+          echo "$(nproc) thread toolchain"
+          free -h
+          df -hT / | tail -1
+          # ccache 上限 1G（磁盘写满那次之后从 3G 降下来），防它自己把 runner 磁盘吃满
+          ccache -M 1G || true
+          make tools/install toolchain/install -j$(nproc)
+          df -hT / | tail -1
+
+      - name: Save Toolchain Cache
+        if: >-
+          always() && env.WRT_TEST != 'true'
+          && steps.tc.outcome == 'success'
+          && steps.tc.outputs.fingerprint != ''
+          && steps.tc_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            wrt/staging_dir/host
+            wrt/staging_dir/toolchain-*
+            wrt/build_dir/toolchain-*
+            wrt/build_dir/host
+          key: toolchain-v3-${{ steps.tc.outputs.fingerprint }}
+
+      - name: Compile Firmware
+        if: env.WRT_TEST != 'true'
+        run: |
+          cd ./wrt/
+          echo "$(nproc) thread compile"
+          free -h
+          df -hT / | tail -1
+          du -sh ~/.cargo ~/.rustup .ccache dl 2>/dev/null || true
+          make -j$(nproc) || make -j1 V=s
+          df -hT / | tail -1
+
+      - name: Machine Information
+        if: (!cancelled())
+        run: |
+          [ -d ./wrt ] || { echo "wrt/ 还没克隆，跳过"; df -hT / | tail -1; exit 0; }
+          cd ./wrt/
+          echo "======================="
+          lscpu | grep -E "name|Core|Thread" || true
+          echo "======================="
+          df -hT / | tail -1
+          du -sh .ccache dl staging_dir build_dir 2>/dev/null || true
+          echo "======================="
+
+      - name: Package Firmware
+        run: |
+          cd ./wrt/ && mkdir -p ./upload/
+          cp -f ./.config ./upload/Config-"$WRT_CONFIG"-"$WRT_INFO"-"$WRT_BRANCH"-"$WRT_DATE".txt
+          if [[ $WRT_TEST != 'true' ]]; then
+            echo "WRT_KVER=$(find ./bin/targets/ -type f -name "*.manifest" -exec grep -oP '^kernel - \K[\d\.]+' {} \; | head -1)" >> $GITHUB_ENV
+            echo "WRT_LIST=$(find ./bin/targets/ -type f -name "*.manifest" -exec grep -oP '^luci-(app|theme)[^ ]*' {} \; | sort -u | tr '\n' ' ')" >> $GITHUB_ENV
+            find ./bin/targets/ -type f -exec cp -f {} ./upload/ \;
+            rm -rf ./upload/packages
+            # honk 不内置：把单独包附进 Release，用户刷完自己装
+            find ./bin/packages/ -type f \( -name 'honk_*.apk' -o -name 'honk-*.apk' -o -name 'honk_*.ipk' \
+              -o -name 'luci-app-honk*' -o -name 'luci-lib-daeuniverse*' -o -name 'luci-i18n-daeuniverse*' \) \
+              -exec cp -f {} ./upload/ \;
+            ls ./upload/ | grep -E '^honk[_-]' >/dev/null || { echo "::error::honk 单独包没产出来"; exit 1; }
+            ls -lh ./upload/
+          fi
+
+      - name: Release Firmware
+        if: env.WRT_TEST != 'true'
+        uses: softprops/action-gh-release@master
+        with:
+          tag_name: rtl9617c-${{env.WRT_DATE}}
+          files: ./wrt/upload/*
+          body: |
+            RTL9617C OpenWrt 固件，机型：${{env.WRT_PROFILE}}（all = 全部机型都在包里）
+            请按自己的机型选对应的 sysupgrade.itb，不要刷错！
+
+            源码：${{env.WRT_REPO}}
+            分支：${{env.WRT_BRANCH}}
+            提交：${{env.WRT_HASH}}
+
+            配置：${{env.WRT_CONFIG}} + GENERAL
+            平台：${{env.WRT_TARGET}}
+
+            登录地址：http://${{env.WRT_IP}}/
+            登录密码：${{env.WRT_PW}}
+
+            WIFI名称：${{env.WRT_SSID_2G}}（2.4G）/ ${{env.WRT_SSID_5G}}（5G）
+            WIFI密码：与之前固件一致
+
+            内置：OpenClash（带内核）、Tailscale（刷完自己 tailscale up）。honk 不内置，单独包附在本 Release，刷完用 LuCI 的 IPK/APK 安装器装 honk + luci-app-honk + luci-lib-daeuniverse，写好 /etc/honk/config.dae 后 uci set honk.config.enabled=1 再启动
+            主题：${{env.WRT_THEME}}
+
+            内核版本：${{env.WRT_KVER}}
+            插件列表：${{env.WRT_LIST}}

@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MIT
+# 清理 Actions 缓存（仿 OpenWRT-CI-ipq6000，但只手动触发：
+# 工具链缓存清掉下次编译要多花 20~40 分钟，不要定时自动清）
+name: Cache-Clean
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Projects
+        uses: actions/checkout@main
+
+      - name: Cache Clean
+        env:
+          GH_TOKEN: ${{secrets.GITHUB_TOKEN}}
+        run: gh cache delete --all || true

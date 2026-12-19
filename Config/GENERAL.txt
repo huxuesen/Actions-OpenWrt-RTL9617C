@@ -1,0 +1,46 @@
+# =========================================================================
+# 通用插件配置（仿 OpenWRT-CI-ipq6000 的 Config/GENERAL.txt）
+# 与 Config/RTL9617C.txt 一起由 Scripts/function.sh 合成 .config。
+# 平台专属包（PON/PE/QoS/FXS/FTTR 等）在 RTL9617C.txt，不要放这里。
+# =========================================================================
+
+# OpenClash（vernesong/OpenClash dev，Scripts/Packages.sh 钉提交拉取）
+# INCLUDE_CORE 把 Mihomo 内核打进固件，刷完导入订阅就能用。
+# 依赖 dnsmasq-full（在 RTL9617C.txt 里已切好，DHCPv6 关、ipset/nftset 开）。
+CONFIG_PACKAGE_luci-app-openclash=y
+CONFIG_LUCI_APP_OPENCLASH_INCLUDE_CORE=y
+CONFIG_PACKAGE_ruby=y
+CONFIG_PACKAGE_ruby-yaml=y
+# Ruby YJIT 在官方 feed 里 depends on BROKEN，本来就开不了；显式关掉防漂移，
+# 它会拉 rust/host 编译，OpenClash 只拿 ruby 跑脚本，不需要 JIT。
+# CONFIG_RUBY_ENABLE_YJIT is not set
+# CONFIG_RUBY_ENABLE_ZJIT is not set
+
+# honk（daeuniverse/honk v0.1.0-beta.7，eBPF 透明代理，early alpha）
+# 2026-12-18 用户决定：不内置进固件，编成单独包附在 Release 里，
+# 刷完用 LuCI 的 IPK/APK 安装器自己装。=m 仍会参与编译产出 .apk。
+# 内核 BTF 与 kmod 依赖必须内置（后装不了），下面保持 =y。
+# feed 由 Scripts/Feeds.sh 钉提交接入，源码由 Scripts/Packages.sh 检出。
+# 内核 BTF 开关在 Scripts/function.sh 的 cat_ebpf_config() 里追加。
+# vmlinux-btf-builtin 是空包，满足 honk 对 vmlinux-btf 的依赖；
+# 不要选真的 vmlinux-btf，它要另外传 BTF 文件进来，构建会失败。
+CONFIG_PACKAGE_honk=m
+CONFIG_PACKAGE_luci-app-honk=m
+CONFIG_PACKAGE_luci-lib-daeuniverse=m
+CONFIG_PACKAGE_luci-i18n-daeuniverse-zh-cn=m
+CONFIG_PACKAGE_vmlinux-btf-builtin=y
+# CONFIG_PACKAGE_vmlinux-btf is not set
+CONFIG_PACKAGE_v2ray-geoip=y
+CONFIG_PACKAGE_v2ray-geosite=y
+CONFIG_PACKAGE_kmod-veth=y
+CONFIG_PACKAGE_kmod-sched-bpf=y
+CONFIG_PACKAGE_kmod-nfnetlink-queue=y
+
+# Tailscale（官方 packages/luci feed 自带本体与社区界面）
+# 刷完自己 tailscale up 登录，默认不加入任何 tailnet。
+CONFIG_PACKAGE_tailscale=y
+CONFIG_PACKAGE_luci-app-tailscale-community=y
+
+# 编译缓存（WRT-CORE.yml 里 ccache 上限 1G，防 runner 磁盘写满）
+CONFIG_CCACHE=y
+CONFIG_DEVEL=y
