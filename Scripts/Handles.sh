@@ -47,9 +47,11 @@ if [ -f "$MUSL_FTS_MK" ] && ! grep -q 'libtool/host' "$MUSL_FTS_MK"; then
 	echo "✅ musl-fts 已补 libtool/host 构建依赖"
 fi
 # aclocal 只搜 staging，tools/libtool 不装 m4；把系统 libtool 的 m4 拷进 staging
-mkdir -p ../staging_dir/host/share/aclocal
-cp -f /usr/share/aclocal/libtool.m4 /usr/share/aclocal/lt*.m4 ../staging_dir/host/share/aclocal/ 2>/dev/null || true
-ls ../staging_dir/host/share/aclocal/libtool.m4 >/dev/null 2>&1 || { echo "::error::libtool.m4 没拷进 staging"; exit 1; }
+for aclocal_dir in ../staging_dir/host/share/aclocal ../staging_dir/hostpkg/share/aclocal ../staging_dir/target-aarch64_cortex-a53_musl/host/share/aclocal ../staging_dir/target-aarch64_cortex-a53_musl/usr/share/aclocal; do
+	mkdir -p "$aclocal_dir"
+	cp -f /usr/share/aclocal/libtool.m4 /usr/share/aclocal/lt*.m4 "$aclocal_dir/" 2>/dev/null || true
+done
+ls ../staging_dir/hostpkg/share/aclocal/libtool.m4 >/dev/null 2>&1 || { echo "::error::libtool.m4 没拷进 staging"; exit 1; }
 echo "✅ libtool.m4 已进 staging aclocal"
 
 echo "=========================================="
