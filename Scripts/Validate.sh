@@ -177,15 +177,10 @@ fi
 [ -z "$BAD" ] || exit 1
 echo "✅ 必选包校验通过"
 
-# honk/OpenClash 不内置、编单独包：必须是 =m，=y 说明又进固件了，没选说明包产不出来
-# 两者的依赖在 REQUIRED 里按 =y 校验，确保后装时依赖已在固件里。
-for p in honk luci-app-honk luci-lib-daeuniverse luci-app-openclash; do
-	grep -q "^CONFIG_PACKAGE_${p}=m" .config || { echo "::error::${p} 应为 =m（单独包），实际不是"; exit 1; }
-done
-echo "✅ honk/OpenClash 单独包（=m）校验通过"
+# honk/OpenClash 不再自编（用官方包），只校验依赖内置
 
 # 内核与关键开关（不是 PACKAGE_ 符号，单独查）
-for sym in CONFIG_KERNEL_DEBUG_INFO CONFIG_KERNEL_DEBUG_INFO_BTF CONFIG_KERNEL_BPF_EVENTS CONFIG_LUCI_APP_OPENCLASH_INCLUDE_CORE CONFIG_TARGET_MULTI_PROFILE CONFIG_TARGET_PER_DEVICE_ROOTFS; do
+for sym in CONFIG_KERNEL_DEBUG_INFO CONFIG_KERNEL_DEBUG_INFO_BTF CONFIG_KERNEL_BPF_EVENTS CONFIG_TARGET_MULTI_PROFILE CONFIG_TARGET_PER_DEVICE_ROOTFS; do
 	grep -q "^${sym}=y" .config || { echo "::error::${sym} 没有生效（honk/OpenClash/机型包会出问题）"; exit 1; }
 done
 for sym in CONFIG_KERNEL_DEBUG_INFO_REDUCED CONFIG_PACKAGE_dnsmasq_full_dhcpv6 CONFIG_RUBY_ENABLE_YJIT; do
@@ -218,7 +213,4 @@ fi
 grep -q "$WRT_IP" package/base-files/files/bin/config_generate || { echo "::error::LAN IP $WRT_IP 没写进 config_generate"; exit 1; }
 grep -q "ucidef_set_wireless \"2g\" \"$WRT_SSID_2G\"" target/linux/taurus/base-files/etc/board.d/04_wireless || { echo "::error::2.4G SSID 没写进 04_wireless"; exit 1; }
 grep -q "ucidef_set_wireless \"5g\" \"$WRT_SSID_5G\"" target/linux/taurus/base-files/etc/board.d/04_wireless || { echo "::error::5G SSID 没写进 04_wireless"; exit 1; }
-[ -f feeds/daeuniverse/honk/build.sh ] || { echo "::error::honk build.sh 缺失"; exit 1; }
-[ -f feeds/daeuniverse/honk/src/ci/fetch-doona.sh ] || { echo "::error::honk 源码缺失（Packages.sh 没检出）"; exit 1; }
-[ -f package/luci-app-openclash/Makefile ] || { echo "::error::OpenClash 缺失"; exit 1; }
 echo "✅ 默认值与插件源码校验通过"
