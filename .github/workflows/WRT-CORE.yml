@@ -315,6 +315,7 @@ jobs:
           df -hT / | tail -1
           du -sh ~/.cargo ~/.rustup .ccache dl 2>/dev/null || true
           export PATH="$HOME/.cargo/bin:$PATH"
+          export RUSTUP_HOME="$HOME/.rustup" CARGO_HOME="$HOME/.cargo"
           which cargo rustc
           # honk 编译时报 musl target 缺失，编译前对所有已装工具链补一遍并验证
           for tc in $(rustup toolchain list | awk '{print $1}'); do rustup target add aarch64-unknown-linux-musl --toolchain "$tc" || true; done
