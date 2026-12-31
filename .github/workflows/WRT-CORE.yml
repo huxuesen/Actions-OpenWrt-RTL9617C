@@ -321,6 +321,14 @@ jobs:
           for tc in $(rustup toolchain list | awk '{print $1}'); do rustup target add aarch64-unknown-linux-musl --toolchain "$tc" || true; done
           rustup target list --installed | grep -qx aarch64-unknown-linux-musl
           ls "$(rustc --print target-libdir --target aarch64-unknown-linux-musl)/libcore-"*.rlib
+          # pon-control 用 staging 的 rustc，其 sysroot 没有 musl std；从 rustup 工具链拷过去
+          if [ -x staging_dir/host/bin/rustc ]; then
+            STAGE_SYSROOT="$(staging_dir/host/bin/rustc --print sysroot)"
+            echo "staging rustc sysroot: $STAGE_SYSROOT"
+            mkdir -p "$STAGE_SYSROOT/lib/rustlib"
+            cp -r "$(rustc --print sysroot)/lib/rustlib/aarch64-unknown-linux-musl" "$STAGE_SYSROOT/lib/rustlib/"
+            ls "$STAGE_SYSROOT/lib/rustlib/aarch64-unknown-linux-musl/lib/libcore-"*.rlib
+          fi
           # musl-fts autoreconf 要 libtool m4，aclocal 只搜 staging。
           # 必须在 cd ./wrt 后、make 前铺：Rust 步 cwd 是 workspace 根目录，
           # 写 staging_dir/ 会铺到 wrt 外面且 ls 假绿；Handles.sh 阶段的拷贝
