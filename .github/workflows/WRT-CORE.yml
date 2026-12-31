@@ -347,6 +347,11 @@ jobs:
               -exec cp -f {} ./upload/ \;
             ls ./upload/ | grep -E '^honk[_-]' >/dev/null || { echo "::error::honk 单独包没产出来"; exit 1; }
             ls ./upload/ | grep -E '^luci-app-openclash' >/dev/null || { echo "::error::OpenClash 单独包没产出来"; exit 1; }
+            # 文件名带编译日期（北京时间，WRT_DATE=YY.MM.DD-HH.MM）
+            for f in ./upload/*.itb ./upload/*.apk ./upload/*.ipk; do
+              [ -f "$f" ] || continue
+              mv "$f" "${f%.*}-${WRT_DATE}.${f##*.}"
+            done
             ls -lh ./upload/
           fi
 
