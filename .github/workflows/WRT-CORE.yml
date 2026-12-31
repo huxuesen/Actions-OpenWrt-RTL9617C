@@ -323,7 +323,7 @@ jobs:
           # m4 必须与 staging libtool 同版本（2.6.2），系统的是 2.4.7 会版本冲突；
           # build_dir/host 不在缓存里，现下官方 tarball 取 libltdl/m4
           curl -fsSL https://ftp.gnu.org/gnu/libtool/libtool-2.6.2.tar.xz -o /tmp/libtool.tar.xz
-          mkdir -p /tmp/libtool-m4 && tar -xJf /tmp/libtool.tar.xz -C /tmp/libtool-m4 --strip-components=3 libtool-2.6.2/libltdl/m4
+          mkdir -p /tmp/libtool-m4 && tar -xJf /tmp/libtool.tar.xz -C /tmp/libtool-m4 --strip-components=2 libtool-2.6.2/m4
           for aclocal_dir in staging_dir/host/share/aclocal staging_dir/hostpkg/share/aclocal staging_dir/target-aarch64_cortex-a53_musl/host/share/aclocal staging_dir/target-aarch64_cortex-a53_musl/usr/share/aclocal; do
             mkdir -p "$aclocal_dir"
             cp -f /tmp/libtool-m4/*.m4 "$aclocal_dir/"
