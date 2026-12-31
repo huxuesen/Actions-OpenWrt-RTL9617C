@@ -315,7 +315,11 @@ jobs:
           df -hT / | tail -1
           du -sh ~/.cargo ~/.rustup .ccache dl 2>/dev/null || true
           export PATH="$HOME/.cargo/bin:$PATH"
-          which cargo rustc && rustc --print target-libdir --target aarch64-unknown-linux-musl
+          which cargo rustc
+          # honk 编译时报 musl target 缺失，编译前对所有已装工具链补一遍并验证
+          for tc in $(rustup toolchain list | awk '{print $1}'); do rustup target add aarch64-unknown-linux-musl --toolchain "$tc" || true; done
+          rustup target list --installed | grep -qx aarch64-unknown-linux-musl
+          ls "$(rustc --print target-libdir --target aarch64-unknown-linux-musl)/libcore-"*.rlib
           # musl-fts autoreconf 要 libtool m4，aclocal 只搜 staging。
           # 必须在 cd ./wrt 后、make 前铺：Rust 步 cwd 是 workspace 根目录，
           # 写 staging_dir/ 会铺到 wrt 外面且 ls 假绿；Handles.sh 阶段的拷贝
