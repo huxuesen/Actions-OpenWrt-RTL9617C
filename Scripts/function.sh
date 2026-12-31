@@ -24,7 +24,7 @@ EOF
 # WRT_PROFILE=all（默认）：ALL_PROFILES=y，全部机型一起编。
 # 单机型：去掉 ALL_PROFILES，只勾这一台（MULTI_PROFILE + PER_DEVICE_ROOTFS
 # 保持，DEVICE_PACKAGES 才会按机型并入 rootfs；单选的
-# CONFIG_TARGET_rtl9617c_generic_DEVICE_<profile> 与 MULTI_PROFILE 互斥，
+# CONFIG_TARGET_taurus_generic_DEVICE_<profile> 与 MULTI_PROFILE 互斥，
 # 不要写它）。
 function generate_config() {
 	local config_file=".config"
@@ -35,8 +35,8 @@ function generate_config() {
 		sed -i '/^CONFIG_TARGET_ALL_PROFILES=/d' "$config_file"
 		{
 			echo "CONFIG_TARGET_ALL_PROFILES=n"
-			echo "CONFIG_TARGET_DEVICE_rtl9617c_generic_DEVICE_${WRT_PROFILE}=y"
-			echo "CONFIG_TARGET_DEVICE_PACKAGES_rtl9617c_generic_DEVICE_${WRT_PROFILE}=\"\""
+			echo "CONFIG_TARGET_DEVICE_taurus_generic_DEVICE_${WRT_PROFILE}=y"
+			echo "CONFIG_TARGET_DEVICE_PACKAGES_taurus_generic_DEVICE_${WRT_PROFILE}=\"\""
 		} >>"$config_file"
 		echo "机型收敛为单台: ${WRT_PROFILE}"
 	else

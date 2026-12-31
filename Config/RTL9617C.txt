@@ -10,8 +10,8 @@
 # 手动触发时选单个机型，generate_config() 会改成只勾那一台。
 # =========================================================================
 
-CONFIG_TARGET_rtl9617c=y
-CONFIG_TARGET_rtl9617c_generic=y
+CONFIG_TARGET_taurus=y
+CONFIG_TARGET_taurus_generic=y
 CONFIG_TARGET_ALL_PROFILES=y
 CONFIG_TARGET_MULTI_PROFILE=y
 CONFIG_TARGET_PER_DEVICE_ROOTFS=y

@@ -29,7 +29,7 @@ clone() { # clone <url> <dir> [branch]
 # 修复 crysister/rtl9617c-immortalwrt 上游 image/Makefile 包名拼写错误：
 # net/conntrack-tools 只产出 conntrack / conntrackd，没有 conntrack-tools 包，
 # PER_DEVICE_ROOTFS=y 下最后组装 rootfs 会报 no such package。
-IMG_MK="target/linux/rtl9617c/image/Makefile"
+IMG_MK="target/linux/taurus/image/Makefile"
 if [ -f "$IMG_MK" ] && grep -qw 'conntrack-tools' "$IMG_MK"; then
 	sed -i 's/\bconntrack-tools\b/conntrack/g' "$IMG_MK"
 	echo "✅ 已修正 $IMG_MK 中的 conntrack-tools -> conntrack"
