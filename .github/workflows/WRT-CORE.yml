@@ -326,7 +326,10 @@ jobs:
             STAGE_SYSROOT="$(staging_dir/host/bin/rustc --print sysroot)"
             echo "staging rustc sysroot: $STAGE_SYSROOT"
             mkdir -p "$STAGE_SYSROOT/lib/rustlib"
-            cp -r "$(rustc --print sysroot)/lib/rustlib/aarch64-unknown-linux-musl" "$STAGE_SYSROOT/lib/rustlib/"
+            STAGE_RUSTC_VER="$(staging_dir/host/bin/rustc --version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)"
+            echo "staging rustc: $STAGE_RUSTC_VER"
+            rustup toolchain install "$STAGE_RUSTC_VER" --target aarch64-unknown-linux-musl
+            cp -r "$HOME/.rustup/toolchains/${STAGE_RUSTC_VER}-x86_64-unknown-linux-gnu/lib/rustlib/aarch64-unknown-linux-musl" "$STAGE_SYSROOT/lib/rustlib/"
             ls "$STAGE_SYSROOT/lib/rustlib/aarch64-unknown-linux-musl/lib/libcore-"*.rlib
           fi
           # musl-fts autoreconf 要 libtool m4，aclocal 只搜 staging。
