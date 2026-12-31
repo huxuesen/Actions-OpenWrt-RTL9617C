@@ -33,12 +33,16 @@ function generate_config() {
 
 	if [ -n "${WRT_PROFILE:-}" ] && [ "$WRT_PROFILE" != "all" ]; then
 		sed -i '/^CONFIG_TARGET_ALL_PROFILES=/d' "$config_file"
-		{
-			echo "CONFIG_TARGET_ALL_PROFILES=n"
-			echo "CONFIG_TARGET_DEVICE_taurus_generic_DEVICE_${WRT_PROFILE}=y"
-			echo "CONFIG_TARGET_DEVICE_PACKAGES_taurus_generic_DEVICE_${WRT_PROFILE}=\"\""
-		} >>"$config_file"
-		echo "机型收敛为单台: ${WRT_PROFILE}"
+		echo "CONFIG_TARGET_ALL_PROFILES=n" >>"$config_file"
+		# WRT_PROFILE 可逗号分隔多机型，一次构建出多个机型的镜像
+		local IFS=','
+		for profile in $WRT_PROFILE; do
+			{
+				echo "CONFIG_TARGET_DEVICE_taurus_generic_DEVICE_${profile}=y"
+				echo "CONFIG_TARGET_DEVICE_PACKAGES_taurus_generic_DEVICE_${profile}=\"\""
+			} >>"$config_file"
+		done
+		echo "机型收敛为: ${WRT_PROFILE}"
 	else
 		echo "机型: all（全部机型）"
 	fi
