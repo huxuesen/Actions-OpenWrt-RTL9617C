@@ -11,7 +11,7 @@
 # 后装时源里未必有同内核版本的 kmod）：dnsmasq-full 在 RTL9617C.txt 里
 # 已切好（DHCPv6 关、ipset/nftset 开），curl/ca-bundle/ip-full/kmod-tun/
 # kmod-inet-diag/kmod-nft-tproxy/luci-compat 也在那边，这里补齐其余并复述关键项。
-CONFIG_PACKAGE_luci-app-openclash=m
+# CONFIG_PACKAGE_luci-app-openclash is not set
 CONFIG_LUCI_APP_OPENCLASH_INCLUDE_CORE=y
 CONFIG_PACKAGE_ruby=y
 CONFIG_PACKAGE_ruby-yaml=y
@@ -36,8 +36,8 @@ CONFIG_PACKAGE_luci-compat=y
 # 内核 BTF 开关在 Scripts/function.sh 的 cat_ebpf_config() 里追加。
 # vmlinux-btf-builtin 是空包，满足 honk 对 vmlinux-btf 的依赖；
 # 不要选真的 vmlinux-btf，它要另外传 BTF 文件进来，构建会失败。
-CONFIG_PACKAGE_honk=m
-CONFIG_PACKAGE_luci-app-honk=m
+# CONFIG_PACKAGE_honk is not set
+# CONFIG_PACKAGE_luci-app-honk is not set
 CONFIG_PACKAGE_luci-lib-daeuniverse=m
 CONFIG_PACKAGE_luci-i18n-daeuniverse-zh-cn=m
 CONFIG_PACKAGE_vmlinux-btf-builtin=y
