@@ -322,7 +322,7 @@ jobs:
           # 又会被工具链缓存恢复/工具链构建覆盖。放这里两个坑都避开。
           for aclocal_dir in staging_dir/host/share/aclocal staging_dir/hostpkg/share/aclocal staging_dir/target-aarch64_cortex-a53_musl/host/share/aclocal staging_dir/target-aarch64_cortex-a53_musl/usr/share/aclocal; do
             mkdir -p "$aclocal_dir"
-            cp -f /usr/share/aclocal/libtool.m4 /usr/share/aclocal/lt*.m4 "$aclocal_dir/"
+            cp -f build_dir/host/libtool-*/libltdl/m4/*.m4 "$aclocal_dir/"
           done
           ls -l staging_dir/hostpkg/share/aclocal/libtool.m4 staging_dir/target-aarch64_cortex-a53_musl/host/share/aclocal/libtool.m4
           make -j$(nproc) || make -j1 V=s
