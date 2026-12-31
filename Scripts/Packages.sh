@@ -86,6 +86,11 @@ rm -rf "$GECO_TMP"
 # OpenClash（vernesong/OpenClash dev 分支，钉提交保证可复现）
 # 28c9c7e = 2026-12-29 的 dev 头，PKG_VERSION 0.48.027。
 OPENCLASH_COMMIT="28c9c7e1ef8ffeeb35522a295ba36cd848e285da"
+# immortalwrt/luci feed 自带旧版 luci-app-openclash（无 INCLUDE_CORE 选项），
+# 同名包会顶掉下面拉的新版，先删 feed 里的
+if [ "$USES_IMMORTAL_LUCI" = "true" ]; then
+	rm -rf ../feeds/luci/applications/luci-app-openclash ../package/feeds/luci/luci-app-openclash
+fi
 rm -rf OpenClash luci-app-openclash
 git clone --single-branch --branch dev https://github.com/vernesong/OpenClash.git OpenClash 2>&1 | tail -3
 git -C OpenClash checkout -q "$OPENCLASH_COMMIT"
