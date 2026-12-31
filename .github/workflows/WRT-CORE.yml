@@ -171,6 +171,8 @@ jobs:
           echo "honk Rust stable: $STABLE, nightly: $NIGHTLY, bpf-linker: $BPF_LINKER_VERSION"
           export PATH="$HOME/.cargo/bin:$PATH"
           rustup toolchain install "$STABLE" --target aarch64-unknown-linux-musl
+          rustup target add aarch64-unknown-linux-musl --toolchain "$STABLE"
+          rustup target list --installed --toolchain "$STABLE" | grep -qx aarch64-unknown-linux-musl
           # --component 只认一个值，多个组件要逗号连在一起
           rustup toolchain install "$NIGHTLY" --component rust-src,llvm-tools
           rustup default "$STABLE"
@@ -312,6 +314,8 @@ jobs:
           free -h
           df -hT / | tail -1
           du -sh ~/.cargo ~/.rustup .ccache dl 2>/dev/null || true
+          export PATH="$HOME/.cargo/bin:$PATH"
+          which cargo rustc && rustc --print target-libdir --target aarch64-unknown-linux-musl
           make -j$(nproc) || make -j1 V=s
           df -hT / | tail -1
 
