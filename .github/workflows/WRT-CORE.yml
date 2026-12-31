@@ -336,11 +336,13 @@ jobs:
             echo "WRT_LIST=$(find ./bin/targets/ -type f -name "*.manifest" -exec grep -oP '^luci-(app|theme)[^ ]*' {} \; | sort -u | tr '\n' ' ')" >> $GITHUB_ENV
             find ./bin/targets/ -type f -exec cp -f {} ./upload/ \;
             rm -rf ./upload/packages
-            # honk 不内置：把单独包附进 Release，用户刷完自己装
+            # honk/OpenClash 不内置：把单独包附进 Release，用户刷完自己装
             find ./bin/packages/ -type f \( -name 'honk_*.apk' -o -name 'honk-*.apk' -o -name 'honk_*.ipk' \
-              -o -name 'luci-app-honk*' -o -name 'luci-lib-daeuniverse*' -o -name 'luci-i18n-daeuniverse*' \) \
+              -o -name 'luci-app-honk*' -o -name 'luci-lib-daeuniverse*' -o -name 'luci-i18n-daeuniverse*' \
+              -o -name 'luci-app-openclash*' \) \
               -exec cp -f {} ./upload/ \;
             ls ./upload/ | grep -E '^honk[_-]' >/dev/null || { echo "::error::honk 单独包没产出来"; exit 1; }
+            ls ./upload/ | grep -E '^luci-app-openclash' >/dev/null || { echo "::error::OpenClash 单独包没产出来"; exit 1; }
             ls -lh ./upload/
           fi
 
@@ -367,7 +369,7 @@ jobs:
             WIFI名称：${{env.WRT_SSID_2G}}（2.4G）/ ${{env.WRT_SSID_5G}}（5G）
             WIFI密码：与之前固件一致
 
-            内置：OpenClash（带内核）、Tailscale（刷完自己 tailscale up）。honk 不内置，单独包附在本 Release，刷完用 LuCI 的 IPK/APK 安装器装 honk + luci-app-honk + luci-lib-daeuniverse，写好 /etc/honk/config.dae 后 uci set honk.config.enabled=1 再启动
+            内置：Tailscale（刷完自己 tailscale up）。OpenClash（带 Mihomo 内核）与 honk 不内置，单独包附在本 Release，两者的依赖已全部内置，刷完用 LuCI 的 IPK/APK 安装器装 luci-app-openclash，或 honk + luci-app-honk + luci-lib-daeuniverse（写好 /etc/honk/config.dae 后 uci set honk.config.enabled=1 再启动）
             主题：${{env.WRT_THEME}}
 
             内核版本：${{env.WRT_KVER}}

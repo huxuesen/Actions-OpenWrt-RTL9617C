@@ -42,7 +42,7 @@ Scripts/
 
 ## 内置插件（在上游组合基础上加的）
 
-- **OpenClash**（0.48.022，带 Mihomo 内核）：刷完导入订阅就能用。依赖 dnsmasq-full，已切好并关掉它的 DHCPv6（DHCPv6/RA 继续由 odhcpd 管，避免抢端口）。
+- **OpenClash**（0.48.027，带 Mihomo 内核）：不内置，单独包附在 Release，刷完用 LuCI 的 IPK/APK 安装器自己装，后期换版本不用重编固件。依赖（dnsmasq-full、ruby、curl、kmod-tun 等）已全部内置；dnsmasq-full 的 DHCPv6 已关（DHCPv6/RA 继续由 odhcpd 管，避免抢端口）。
 - **honk**（v0.1.0-beta.7，eBPF 透明代理，early alpha）：不内置，编成单独包附在 Release 里，刷完用 LuCI 的 IPK/APK 安装器装 honk + luci-app-honk + luci-lib-daeuniverse（内核 BTF 和 kmod 依赖已内置）。装好默认不启动，写好 `/etc/honk/config.dae` 后 `uci set honk.config.enabled=1 && uci commit honk && /etc/init.d/honk start`，面板在 native API 的 `/ui`。
 - **Tailscale**（本体 + 社区 LuCI 界面）：刷完自己 `tailscale up` 登录，默认不加入任何 tailnet。
 

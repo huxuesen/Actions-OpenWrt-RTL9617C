@@ -131,9 +131,17 @@ rtl9617c-iptv-m2u-joiner
 rtl9617c-iptv-msd
 !luci-app-rtl9617c-iptv-v2_WITH_RTP2HTTPD
 luci-app-rtl9617c-status-temp
-luci-app-openclash
 ruby
 ruby-yaml
+unzip
+curl
+ca-bundle
+ip-full
+kmod-tun
+kmod-inet-diag
+kmod-nft-tproxy
+luci-compat
+dnsmasq-full
 vmlinux-btf-builtin
 v2ray-geoip
 v2ray-geosite
@@ -169,11 +177,12 @@ fi
 [ -z "$BAD" ] || exit 1
 echo "✅ 必选包校验通过"
 
-# honk 不内置、编单独包：必须是 =m，=y 说明又进固件了，没选说明包产不出来
-for p in honk luci-app-honk luci-lib-daeuniverse; do
+# honk/OpenClash 不内置、编单独包：必须是 =m，=y 说明又进固件了，没选说明包产不出来
+# 两者的依赖在 REQUIRED 里按 =y 校验，确保后装时依赖已在固件里。
+for p in honk luci-app-honk luci-lib-daeuniverse luci-app-openclash; do
 	grep -q "^CONFIG_PACKAGE_${p}=m" .config || { echo "::error::${p} 应为 =m（单独包），实际不是"; exit 1; }
 done
-echo "✅ honk 单独包（=m）校验通过"
+echo "✅ honk/OpenClash 单独包（=m）校验通过"
 
 # 内核与关键开关（不是 PACKAGE_ 符号，单独查）
 for sym in CONFIG_KERNEL_DEBUG_INFO CONFIG_KERNEL_DEBUG_INFO_BTF CONFIG_KERNEL_BPF_EVENTS CONFIG_LUCI_APP_OPENCLASH_INCLUDE_CORE CONFIG_TARGET_MULTI_PROFILE CONFIG_TARGET_PER_DEVICE_ROOTFS; do

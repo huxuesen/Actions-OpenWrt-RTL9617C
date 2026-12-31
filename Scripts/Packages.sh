@@ -84,8 +84,8 @@ fi
 rm -rf "$GECO_TMP"
 
 # OpenClash（vernesong/OpenClash dev 分支，钉提交保证可复现）
-# e5c2deb = 2026-12-14 的 dev 头，PKG_VERSION 0.48.022。
-OPENCLASH_COMMIT="e5c2deb8a371e923954204cdfc693eb346cf33ff"
+# 28c9c7e = 2026-12-29 的 dev 头，PKG_VERSION 0.48.027。
+OPENCLASH_COMMIT="28c9c7e1ef8ffeeb35522a295ba36cd848e285da"
 rm -rf OpenClash luci-app-openclash
 git clone --single-branch --branch dev https://github.com/vernesong/OpenClash.git OpenClash 2>&1 | tail -3
 git -C OpenClash checkout -q "$OPENCLASH_COMMIT"
