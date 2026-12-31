@@ -40,7 +40,7 @@ fi
 
 # musl-fts 的 autoreconf 需要 libtool 的 m4 定义，aclocal 只搜 staging，
 # 系统装的 libtool 用不上；给它补 libtool/host 构建依赖
-MUSL_FTS_MK="../feeds/packages/libs/musl-fts/Makefile"
+MUSL_FTS_MK="./libs/musl-fts/Makefile"
 if [ -f "$MUSL_FTS_MK" ] && ! grep -q 'libtool/host' "$MUSL_FTS_MK"; then
 	sed -i 's#^include $(INCLUDE_DIR)/package.mk#PKG_BUILD_DEPENDS+=libtool/host\n\ninclude $(INCLUDE_DIR)/package.mk#' "$MUSL_FTS_MK"
 	grep -q 'libtool/host' "$MUSL_FTS_MK" || { echo "::error::musl-fts 补 libtool/host 失败"; exit 1; }
