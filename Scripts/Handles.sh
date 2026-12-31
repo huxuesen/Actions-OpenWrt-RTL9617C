@@ -46,6 +46,12 @@ if [ -f "$MUSL_FTS_MK" ] && ! grep -q 'libtool/host' "$MUSL_FTS_MK"; then
 	grep -q 'libtool/host' "$MUSL_FTS_MK" || { echo "::error::musl-fts 补 libtool/host 失败"; exit 1; }
 	echo "✅ musl-fts 已补 libtool/host 构建依赖"
 fi
+# autoreconf 生成的 aclocal.m4 与 staging libtool 版本不一致（2.4.7 vs 2.6.2），
+# 关掉 autoreconf，用源码自带的 configure/Makefile.in
+if [ -f "$MUSL_FTS_MK" ] && grep -q '^PKG_FIXUP:=autoreconf' "$MUSL_FTS_MK"; then
+	sed -i '/^PKG_FIXUP:=autoreconf/d' "$MUSL_FTS_MK"
+	echo "✅ musl-fts 已关 autoreconf"
+fi
 # aclocal 只搜 staging，tools/libtool 不装 m4；把系统 libtool 的 m4 拷进 staging
 for aclocal_dir in ../staging_dir/host/share/aclocal ../staging_dir/hostpkg/share/aclocal ../staging_dir/target-aarch64_cortex-a53_musl/host/share/aclocal ../staging_dir/target-aarch64_cortex-a53_musl/usr/share/aclocal; do
 	mkdir -p "$aclocal_dir"
