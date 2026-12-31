@@ -8,10 +8,11 @@ on:
       PROFILE:
         description: '机型（all=全部机型一起编）'
         required: true
-        default: 'tianyi_tyfza1_2p5g'
+        default: 'tianyi_tyfza1_2p5g,tianyi_tyfca1_2p5g'
         type: choice
         options:
           - all
+          - tianyi_tyfza1_2p5g,tianyi_tyfca1_2p5g
           - youhua_pt1500_h10_2p5g
           - youhua_pt1500_h01_2p5g
           - youhua_pt1570_h10_cu_2p5g

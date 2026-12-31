@@ -198,14 +198,17 @@ echo "✅ 内核 BTF / OpenClash 内核 / dnsmasq-full DHCPv6 关 / YJIT 关 校
 
 # 机型选择
 if [ -n "${WRT_PROFILE:-}" ] && [ "$WRT_PROFILE" != "all" ]; then
-	grep -q "^CONFIG_TARGET_DEVICE_taurus_generic_DEVICE_${WRT_PROFILE}=y" .config || {
-		echo "::error::机型没被选中: ${WRT_PROFILE}"
-		grep -oE "^CONFIG_TARGET_DEVICE_taurus_generic_DEVICE_[A-Za-z0-9_.-]+=y" .config || true
-		exit 1
-	}
-	EXTRA=$(grep -oE "^CONFIG_TARGET_DEVICE_taurus_generic_DEVICE_[A-Za-z0-9_.-]+=y" .config | sed 's/.*_DEVICE_//; s/=y$//' | grep -vx "$WRT_PROFILE" || true)
+	WANT=$(echo "$WRT_PROFILE" | tr ',' '\n')
+	for profile in $WANT; do
+		grep -q "^CONFIG_TARGET_DEVICE_taurus_generic_DEVICE_${profile}=y" .config || {
+			echo "::error::机型没被选中: ${profile}"
+			grep -oE "^CONFIG_TARGET_DEVICE_taurus_generic_DEVICE_[A-Za-z0-9_.-]+=y" .config || true
+			exit 1
+		}
+	done
+	EXTRA=$(grep -oE "^CONFIG_TARGET_DEVICE_taurus_generic_DEVICE_[A-Za-z0-9_.-]+=y" .config | sed 's/.*_DEVICE_//; s/=y$//' | grep -vxF "$WANT" || true)
 	[ -z "$EXTRA" ] || { echo "::error::除 ${WRT_PROFILE} 外还勾中了: ${EXTRA}"; exit 1; }
-	echo "✅ 机型: ${WRT_PROFILE}（单台）"
+	echo "✅ 机型: ${WRT_PROFILE}"
 else
 	grep -q "^CONFIG_TARGET_ALL_PROFILES=y" .config || { echo "::error::ALL_PROFILES 没生效"; exit 1; }
 	echo "✅ 机型: all（全部）"
