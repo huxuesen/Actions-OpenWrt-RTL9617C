@@ -338,8 +338,8 @@ jobs:
           if [[ $WRT_TEST != 'true' ]]; then
             echo "WRT_KVER=$(find ./bin/targets/ -type f -name "*.manifest" -exec grep -oP '^kernel - \K[\d\.]+' {} \; | head -1)" >> $GITHUB_ENV
             echo "WRT_LIST=$(find ./bin/targets/ -type f -name "*.manifest" -exec grep -oP '^luci-(app|theme)[^ ]*' {} \; | sort -u | tr '\n' ' ')" >> $GITHUB_ENV
-            find ./bin/targets/ -type f -exec cp -f {} ./upload/ \;
-            rm -rf ./upload/packages
+            # 只拿镜像和清单，target 自带的 .apk 包不进 Release（单独包下面从 bin/packages 拿）
+            find ./bin/targets/ -type f ! -name '*.apk' ! -name '*.ipk' ! -path '*/packages/*' -exec cp -f {} ./upload/ \;
             # honk/OpenClash 不内置：把单独包附进 Release，用户刷完自己装
             find ./bin/packages/ -type f \( -name 'honk_*.apk' -o -name 'honk-*.apk' -o -name 'honk_*.ipk' \
               -o -name 'luci-app-honk*' -o -name 'luci-lib-daeuniverse*' -o -name 'luci-i18n-daeuniverse*' \
