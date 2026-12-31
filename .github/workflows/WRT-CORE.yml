@@ -169,6 +169,13 @@ jobs:
           NIGHTLY="$(grep -oP '^channel\s*=\s*"\K[^"]+' "$HONK_SRC/crates/honk-ebpf/rust-toolchain.toml")"
           source "$HONK_SRC/.github/ci/pins.env"
           echo "honk Rust stable: $STABLE, nightly: $NIGHTLY, bpf-linker: $BPF_LINKER_VERSION"
+          # musl-fts autoreconf 要 libtool m4，aclocal 只搜 staging；缓存恢复会覆盖
+          # Handles.sh 阶段的拷贝，所以在编译前再铺一遍全部搜索目录
+          for aclocal_dir in staging_dir/host/share/aclocal staging_dir/hostpkg/share/aclocal staging_dir/target-aarch64_cortex-a53_musl/host/share/aclocal staging_dir/target-aarch64_cortex-a53_musl/usr/share/aclocal; do
+            mkdir -p "$aclocal_dir"
+            cp -f /usr/share/aclocal/libtool.m4 /usr/share/aclocal/lt*.m4 "$aclocal_dir/" 2>/dev/null || true
+          done
+          ls staging_dir/hostpkg/share/aclocal/libtool.m4
           export PATH="$HOME/.cargo/bin:$PATH"
           rustup toolchain install "$STABLE" --target aarch64-unknown-linux-musl
           rustup target add aarch64-unknown-linux-musl --toolchain "$STABLE"
