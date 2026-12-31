@@ -1,6 +1,6 @@
 # =========================================================================
 # RTL9617C (Realtek Taurus) OpenWrt — 平台配置
-# 上游源码：https://github.com/lyq1996/rtl9617c-openwrt (refactor)
+# 上游源码：https://github.com/crysister/rtl9617c-immortalwrt (master，immortalwrt 分支；main 分支为 lyq1996/refactor)
 # 仓库架构仿 huxuesen/OpenWRT-CI-ipq6000（AX1800Pro 那个项目）：
 #   Config/RTL9617C.txt（本文件，平台）+ Config/GENERAL.txt（通用插件）
 #   由 Scripts/function.sh 的 generate_config() 合成 .config。
@@ -10,8 +10,8 @@
 # 手动触发时选单个机型，generate_config() 会改成只勾那一台。
 # =========================================================================
 
-CONFIG_TARGET_rtl9617c=y
-CONFIG_TARGET_rtl9617c_generic=y
+CONFIG_TARGET_taurus=y
+CONFIG_TARGET_taurus_generic=y
 CONFIG_TARGET_ALL_PROFILES=y
 CONFIG_TARGET_MULTI_PROFILE=y
 CONFIG_TARGET_PER_DEVICE_ROOTFS=y

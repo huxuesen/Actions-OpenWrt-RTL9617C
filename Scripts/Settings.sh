@@ -31,7 +31,7 @@ echo "✅ 默认 LAN $WRT_IP / 主机名 $WRT_NAME / 时区 Asia/Shanghai"
 # mac80211.uc 按 wlan.defaults 生成 wireless 配置：有 defaults 才启用
 # （disabled=0），没有就生成 OpenWrt 开放网络且默认禁用。
 # 所以在这里给 2g/5g 各加一行 ucidef_set_wireless，加密 psk2。
-WIFI_BOARD="./target/linux/rtl9617c/base-files/etc/board.d/04_wireless"
+WIFI_BOARD="./target/linux/taurus/base-files/etc/board.d/04_wireless"
 if [ -f "$WIFI_BOARD" ]; then
 	if grep -q 'ucidef_set_wireless' "$WIFI_BOARD"; then
 		echo "04_wireless 已有 ucidef_set_wireless，跳过"

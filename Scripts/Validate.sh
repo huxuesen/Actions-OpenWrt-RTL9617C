@@ -198,12 +198,12 @@ echo "✅ 内核 BTF / OpenClash 内核 / dnsmasq-full DHCPv6 关 / YJIT 关 校
 
 # 机型选择
 if [ -n "${WRT_PROFILE:-}" ] && [ "$WRT_PROFILE" != "all" ]; then
-	grep -q "^CONFIG_TARGET_DEVICE_rtl9617c_generic_DEVICE_${WRT_PROFILE}=y" .config || {
+	grep -q "^CONFIG_TARGET_DEVICE_taurus_generic_DEVICE_${WRT_PROFILE}=y" .config || {
 		echo "::error::机型没被选中: ${WRT_PROFILE}"
-		grep -oE "^CONFIG_TARGET_DEVICE_rtl9617c_generic_DEVICE_[A-Za-z0-9_.-]+=y" .config || true
+		grep -oE "^CONFIG_TARGET_DEVICE_taurus_generic_DEVICE_[A-Za-z0-9_.-]+=y" .config || true
 		exit 1
 	}
-	EXTRA=$(grep -oE "^CONFIG_TARGET_DEVICE_rtl9617c_generic_DEVICE_[A-Za-z0-9_.-]+=y" .config | sed 's/.*_DEVICE_//; s/=y$//' | grep -vx "$WRT_PROFILE" || true)
+	EXTRA=$(grep -oE "^CONFIG_TARGET_DEVICE_taurus_generic_DEVICE_[A-Za-z0-9_.-]+=y" .config | sed 's/.*_DEVICE_//; s/=y$//' | grep -vx "$WRT_PROFILE" || true)
 	[ -z "$EXTRA" ] || { echo "::error::除 ${WRT_PROFILE} 外还勾中了: ${EXTRA}"; exit 1; }
 	echo "✅ 机型: ${WRT_PROFILE}（单台）"
 else
@@ -213,8 +213,8 @@ fi
 
 # 默认值真的落进源码树了
 grep -q "$WRT_IP" package/base-files/files/bin/config_generate || { echo "::error::LAN IP $WRT_IP 没写进 config_generate"; exit 1; }
-grep -q "ucidef_set_wireless \"2g\" \"$WRT_SSID_2G\"" target/linux/rtl9617c/base-files/etc/board.d/04_wireless || { echo "::error::2.4G SSID 没写进 04_wireless"; exit 1; }
-grep -q "ucidef_set_wireless \"5g\" \"$WRT_SSID_5G\"" target/linux/rtl9617c/base-files/etc/board.d/04_wireless || { echo "::error::5G SSID 没写进 04_wireless"; exit 1; }
+grep -q "ucidef_set_wireless \"2g\" \"$WRT_SSID_2G\"" target/linux/taurus/base-files/etc/board.d/04_wireless || { echo "::error::2.4G SSID 没写进 04_wireless"; exit 1; }
+grep -q "ucidef_set_wireless \"5g\" \"$WRT_SSID_5G\"" target/linux/taurus/base-files/etc/board.d/04_wireless || { echo "::error::5G SSID 没写进 04_wireless"; exit 1; }
 [ -f feeds/daeuniverse/honk/build.sh ] || { echo "::error::honk build.sh 缺失"; exit 1; }
 [ -f feeds/daeuniverse/honk/src/ci/fetch-doona.sh ] || { echo "::error::honk 源码缺失（Packages.sh 没检出）"; exit 1; }
 [ -f package/luci-app-openclash/Makefile ] || { echo "::error::OpenClash 缺失"; exit 1; }

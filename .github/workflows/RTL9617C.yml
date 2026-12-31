@@ -43,8 +43,10 @@ jobs:
       fail-fast: false
       matrix:
         CONFIG: [RTL9617C]
-        SOURCE: [lyq1996/rtl9617c-openwrt]
-        BRANCH: [refactor]
+        # immortalwrt 分支：底层换 crysister 的 ImmortalWrt（master），
+        # main 分支是 lyq1996 的 OpenWrt（refactor）。其余配置与 main 一致。
+        SOURCE: [crysister/rtl9617c-immortalwrt]
+        BRANCH: [master]
 
     # 调用公用编译核心 WRT-CORE.yml
     uses: ./.github/workflows/WRT-CORE.yml

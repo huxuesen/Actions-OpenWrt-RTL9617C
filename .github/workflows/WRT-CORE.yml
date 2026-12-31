@@ -350,10 +350,10 @@ jobs:
         if: env.WRT_TEST != 'true'
         uses: softprops/action-gh-release@master
         with:
-          tag_name: rtl9617c-${{env.WRT_DATE}}
+          tag_name: rtl9617c-immortalwrt-${{env.WRT_DATE}}
           files: ./wrt/upload/*
           body: |
-            RTL9617C OpenWrt 固件，机型：${{env.WRT_PROFILE}}（all = 全部机型都在包里）
+            RTL9617C ImmortalWrt 固件（crysister 底层，immortalwrt 分支），机型：${{env.WRT_PROFILE}}（all = 全部机型都在包里）
             请按自己的机型选对应的 sysupgrade.itb，不要刷错！
 
             源码：${{env.WRT_REPO}}
