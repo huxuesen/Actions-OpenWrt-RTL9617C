@@ -125,7 +125,6 @@ rtl9617c-fxs-h248
 pkg-installer-apk
 pkg-installer
 luci-app-pkg-installer
-luci-app-squishybird
 luci-app-rtl9617c-iptv-v2
 rtl9617c-iptv-m2u-joiner
 rtl9617c-iptv-msd

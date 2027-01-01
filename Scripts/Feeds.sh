@@ -4,7 +4,7 @@
 #
 # OpenWRT-CI-ipq6000 没有这个文件，它的插件都在 feeds install 之后
 # 用 Packages.sh 拉。RTL9617C 有几个包只能以 feed 形式接入
-# （FTTR 三件套、IPK 安装器、Squishy Bird、daeuniverse/honk），
+# （FTTR 三件套、IPK 安装器、daeuniverse/honk），
 # 必须在 feeds update 之前把 feed 写进 feeds.conf.default，
 # 所以单独拆一个 Feeds.sh，其余架构与 ipq6000 项目一致。
 set -euo pipefail
@@ -99,23 +99,6 @@ fi
 if ! grep -q 'src-git ipk_installer ' feeds.conf.default; then
 	echo "src-git ipk_installer https://github.com/dhxdltx/IPK-installer.git" >>feeds.conf.default
 	echo "✅ 已追加 IPK 安装器 feed: ipk_installer"
-fi
-
-# ---------------------------------------------------------
-# Squishy Bird 游戏 feed（dhxdltx/luci-app-squishybird）
-# 包在子目录里，必须 src-link 指向仓库根：scripts/feeds 的 scan.mk
-# 用 sed 剥包名，Makefile 直接位于 feed 根下会生成畸形索引。
-# ---------------------------------------------------------
-SQUISHY_FEED="${GITHUB_WORKSPACE:-$PWD}/squishybird-feed"
-clone https://github.com/dhxdltx/luci-app-squishybird.git "$SQUISHY_FEED" main
-if [ -f "$SQUISHY_FEED/luci-app-squishybird/Makefile" ]; then
-	if ! grep -q 'src-link squishybird ' feeds.conf.default; then
-		echo "src-link squishybird $SQUISHY_FEED" >>feeds.conf.default
-		echo "✅ 已追加 Squishy Bird feed: squishybird"
-	fi
-else
-	echo "::error::$SQUISHY_FEED/luci-app-squishybird/Makefile 不存在"
-	exit 1
 fi
 
 echo "=========================================="
