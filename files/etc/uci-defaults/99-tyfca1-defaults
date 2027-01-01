@@ -1,0 +1,52 @@
+#!/bin/sh
+# TYFCA1 山东联通默认配置（TYFZA1 不动）
+case "$(cat /tmp/sysinfo/board_name 2>/dev/null)" in
+*tyfca1*) ;;
+*) exit 0 ;;
+esac
+uci set network.lan.ipaddr='192.168.0.1'
+uci set network.wan.device='pon0.3145'
+uci set network.wan.metric='10'
+uci set network.IPTV=interface
+uci set network.IPTV.proto='dhcp'
+uci set network.IPTV.device='pon0.2802'
+uci set network.IPTV.defaultroute='0'
+uci set network.IPTV.metric='100'
+uci set network.IPTV.peerdns='0'
+uci set network.MCAST=interface
+uci set network.MCAST.proto='none'
+uci set network.MCAST.device='pon0.80'
+uci set network.TR069=interface
+uci set network.TR069.proto='dhcp'
+uci set network.TR069.device='pon0.50'
+uci set network.TR069.defaultroute='0'
+uci set network.TR069.metric='200'
+uci set network.TR069.peerdns='0'
+uci commit network
+uci add firewall zone
+uci set firewall.@zone[-1].name='iptv'
+uci add_list firewall.@zone[-1].network='IPTV'
+uci add_list firewall.@zone[-1].network='MCAST'
+uci add_list firewall.@zone[-1].network='TR069'
+uci set firewall.@zone[-1].input='ACCEPT'
+uci set firewall.@zone[-1].output='ACCEPT'
+uci set firewall.@zone[-1].forward='ACCEPT'
+uci add_list firewall.@zone[0].device='tailscale0'
+uci commit firewall
+uci set rtl9617c_iptv_v2.uplink.mode='l3_fusion'
+uci set rtl9617c_iptv_v2.uplink.l3_enabled='1'
+uci set rtl9617c_iptv_v2.uplink.upstream_vid='2802'
+uci set rtl9617c_iptv_v2.uplink.mcast_vid='80'
+uci set rtl9617c_iptv_v2.uplink.l3_proto='dhcp'
+uci set rtl9617c_iptv_v2.http_proxy.enabled='1'
+uci commit rtl9617c_iptv_v2
+uci -q del dropbear.main.DirectInterface
+uci -q del dropbear.main._direct
+uci commit dropbear
+uci set tailscale.settings.ssh='0'
+uci set tailscale.settings.advertise_routes='192.168.0.0/24'
+uci set tailscale.settings.advertise_exit_node='1'
+uci commit tailscale
+uci -q set rtp2httpd.@instance[0].enabled='0'
+uci -q commit rtp2httpd
+exit 0
