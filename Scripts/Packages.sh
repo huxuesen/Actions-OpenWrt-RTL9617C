@@ -99,6 +99,13 @@ mv OpenClash/luci-app-openclash ./luci-app-openclash
 rm -rf OpenClash luci-app-openclash/.git
 echo "✅ 已就绪: luci-app-openclash $(grep -m1 '^PKG_VERSION' luci-app-openclash/Makefile) @ ${OPENCLASH_COMMIT:0:7}"
 
+# MaoFan 主题与仪表盘（钉版 v1.3.4，packages 四件套放入 package/maofan）
+rm -rf luci-theme-maofan maofan
+git clone --depth=1 --single-branch --branch v1.3.4 https://github.com/huladabang/luci-theme-maofan.git luci-theme-maofan 2>&1 | tail -3
+mkdir -p maofan && cp -rf luci-theme-maofan/packages/* maofan/ && rm -rf luci-theme-maofan
+[ -f maofan/luci-theme-maofan/Makefile ] || { echo "::error::MaoFan 拉取失败"; exit 1; }
+echo "✅ 已就绪: MaoFan v1.3.4"
+
 # luci-theme-argon（上游 feeds 用官方 openwrt luci，没有 argon；
 # 从 jerrykuku 拉，钉提交。Makefile 已 include feeds/luci/luci.mk，
 # 直接放 package/ 下即可，依赖 wget-ssl/ca-bundle 等都在 packages feed）
