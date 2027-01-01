@@ -37,7 +37,11 @@ luci
 uhttpd
 uhttpd-mod-ubus
 luci-mod-system
-luci-theme-argon
+luci-theme-maofan
+luci-app-maofan
+maofan-data
+maofan-stun
+nlbwmon
 luci-i18n-base-zh-cn
 luci-i18n-firewall-zh-cn
 luci-i18n-package-manager-zh-cn

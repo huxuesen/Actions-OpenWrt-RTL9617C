@@ -58,7 +58,7 @@ jobs:
       # 机型
       WRT_PROFILE: ${{inputs.PROFILE}}
       # 默认主题（argon，Packages.sh 从 jerrykuku 拉）
-      WRT_THEME: argon
+      WRT_THEME: maofan
       # 默认主机名
       WRT_NAME: RTL9617C
       # 默认 WIFI 名称（2.4G / 5G）
