@@ -30,14 +30,14 @@ echo "✅ 默认 LAN $WRT_IP / 主机名 $WRT_NAME / 时区 Asia/Shanghai"
 # RTL9617C 的无线默认走 board.d/04_wireless 的 ucidef_set_country("CN")，
 # mac80211.uc 按 wlan.defaults 生成 wireless 配置：有 defaults 才启用
 # （disabled=0），没有就生成 OpenWrt 开放网络且默认禁用。
-# 所以在这里给 2g/5g 各加一行 ucidef_set_wireless，加密 psk2。
+# 所以在这里给 2g/5g 各加一行 ucidef_set_wireless，加密 sae-mixed。
 WIFI_BOARD="./target/linux/taurus/base-files/etc/board.d/04_wireless"
 if [ -f "$WIFI_BOARD" ]; then
 	if grep -q 'ucidef_set_wireless' "$WIFI_BOARD"; then
 		echo "04_wireless 已有 ucidef_set_wireless，跳过"
 	else
-		sed -i "s|ucidef_set_country \"CN\"|ucidef_set_country \"CN\"\n\tucidef_set_wireless \"2g\" \"$WRT_SSID_2G\" \"psk2\" \"$WRT_WORD\"\n\tucidef_set_wireless \"5g\" \"$WRT_SSID_5G\" \"psk2\" \"$WRT_WORD\"|" "$WIFI_BOARD"
-		echo "✅ Wi-Fi 默认: 2.4G=$WRT_SSID_2G 5G=$WRT_SSID_5G（psk2，密码来自 Secret）"
+		sed -i "s|ucidef_set_country \"CN\"|ucidef_set_country \"CN\"\n\tucidef_set_wireless \"2g\" \"$WRT_SSID_2G\" \"sae-mixed\" \"$WRT_WORD\"\n\tucidef_set_wireless \"5g\" \"$WRT_SSID_5G\" \"sae-mixed\" \"$WRT_WORD\"|" "$WIFI_BOARD"
+		echo "✅ Wi-Fi 默认: 2.4G=$WRT_SSID_2G 5G=$WRT_SSID_5G（sae-mixed，密码来自 Secret）"
 	fi
 	grep -q "ucidef_set_wireless \"2g\" \"$WRT_SSID_2G\"" "$WIFI_BOARD" || { echo "::error::2.4G SSID 没写进 04_wireless"; exit 1; }
 	grep -q "ucidef_set_wireless \"5g\" \"$WRT_SSID_5G\"" "$WIFI_BOARD" || { echo "::error::5G SSID 没写进 04_wireless"; exit 1; }
