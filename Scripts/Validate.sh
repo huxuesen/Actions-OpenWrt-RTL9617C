@@ -17,7 +17,6 @@ luci-app-frpc
 frpc
 luci-app-zerotier
 zerotier
-luci-app-homeproxy
 sing-box-tiny
 luci-app-gecoosac
 gecoosac
@@ -49,7 +48,6 @@ dnsmasq-full
 ip-full
 luci-i18n-frpc-zh-cn
 luci-i18n-zerotier-zh-cn
-luci-i18n-homeproxy-zh-cn
 luci-app-upnp
 luci-i18n-upnp-zh-cn
 kmod-nft-bridge
