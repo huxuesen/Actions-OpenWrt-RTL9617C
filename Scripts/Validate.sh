@@ -140,6 +140,8 @@ ip-full
 kmod-tun
 kmod-inet-diag
 kmod-nft-tproxy
+kmod-bonding
+kmod-vrf
 luci-compat
 dnsmasq-full
 vmlinux-btf-builtin
