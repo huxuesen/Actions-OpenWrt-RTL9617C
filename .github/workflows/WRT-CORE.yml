@@ -56,7 +56,6 @@ env:
   WRT_NAME: ${{inputs.WRT_NAME}}
   WRT_SSID_2G: ${{inputs.WRT_SSID_2G}}
   WRT_SSID_5G: ${{inputs.WRT_SSID_5G}}
-  WRT_WORD: ${{secrets.WRT_WORD}}
   WRT_IP: ${{inputs.WRT_IP}}
   WRT_PW: ${{inputs.WRT_PW}}
   WRT_REPO: ${{inputs.WRT_REPO}}
@@ -71,7 +70,6 @@ env:
 
 permissions:
   contents: write
-  actions: write
 
 jobs:
   core:
@@ -79,7 +77,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout Projects
-        uses: actions/checkout@main
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # main
 
       # 上次编译 4 小时 55 分后 No space left on device（all 机型 10 份
       # rootfs + honk/OpenClash/FTTR 的 Rust/Go 构建目录太吃磁盘）。
@@ -87,7 +85,7 @@ jobs:
       # haskell/tool-cache 和一堆预装包。llvm 不能删，wfo 固件和 honk 要用，
       # init 脚本随后会 apt 装齐 clang/llvm。
       - name: Free Disk Space
-        uses: endersonmenezes/free-disk-space@v2
+        uses: endersonmenezes/free-disk-space@713d134e243b926eba4a5cce0cf608bfd1efb89a # v2
         with:
           remove_android: true
           remove_dotnet: true
@@ -158,32 +156,9 @@ jobs:
           $GITHUB_WORKSPACE/Scripts/Packages.sh
           $GITHUB_WORKSPACE/Scripts/Handles.sh
 
-      # honk 需要钉版 Rust：stable 编 honk-core，nightly 编 eBPF 对象，
-      # 版本从检出的 honk 源码里读（rust-toolchain.toml / pins.env）
-      - name: Install Rust Toolchains for honk
-        run: |
-          set -euo pipefail
-          HONK_SRC="wrt/feeds/daeuniverse/honk/src"
-          [ -f "$HONK_SRC/rust-toolchain.toml" ] || { echo "::error::honk 源码缺失（Packages.sh 没检出）"; exit 1; }
-          STABLE="$(grep -oP '^channel\s*=\s*"\K[^"]+' "$HONK_SRC/rust-toolchain.toml")"
-          NIGHTLY="$(grep -oP '^channel\s*=\s*"\K[^"]+' "$HONK_SRC/crates/honk-ebpf/rust-toolchain.toml")"
-          source "$HONK_SRC/.github/ci/pins.env"
-          echo "honk Rust stable: $STABLE, nightly: $NIGHTLY, bpf-linker: $BPF_LINKER_VERSION"
-          export PATH="$HOME/.cargo/bin:$PATH"
-          rustup toolchain install "$STABLE" --target aarch64-unknown-linux-musl
-          rustup target add aarch64-unknown-linux-musl --toolchain "$STABLE"
-          rustup target list --installed --toolchain "$STABLE" | grep -qx aarch64-unknown-linux-musl
-          # --component 只认一个值，多个组件要逗号连在一起
-          rustup toolchain install "$NIGHTLY" --component rust-src,llvm-tools
-          rustup default "$STABLE"
-          curl -fsSL --retry 3 -o /tmp/bpf-linker.tar.zst \
-            "https://github.com/aya-rs/bpf-linker/releases/download/v${BPF_LINKER_VERSION}/bpf-linker-x86_64-unknown-linux-musl.tar.zst"
-          echo "${BPF_LINKER_SHA256}  /tmp/bpf-linker.tar.zst" | sha256sum -c -
-          mkdir -p "$HOME/.cargo/bin"
-          zstd -dc /tmp/bpf-linker.tar.zst | tar -xf - -C "$HOME/.cargo/bin"
-          cargo --version && rustc --version && bpf-linker --version
-
       - name: Custom Settings
+        env:
+          WRT_WORD: ${{secrets.WRT_WORD}}
         run: |
           . $GITHUB_WORKSPACE/Scripts/function.sh
           cd ./wrt/
@@ -211,7 +186,7 @@ jobs:
       - name: Restore Toolchain Cache
         id: tc_cache
         if: env.WRT_TEST != 'true'
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
             wrt/staging_dir/host
@@ -247,7 +222,7 @@ jobs:
       - name: Cache Dependencies
         id: deps_cache
         if: env.WRT_TEST != 'true'
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
             ./wrt/.ccache
@@ -272,7 +247,7 @@ jobs:
       - name: Save Dependencies Cache
         if: env.WRT_TEST != 'true' && steps.deps_cache.outputs.cache-hit != 'true'
         continue-on-error: true
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
             ./wrt/.ccache
@@ -297,7 +272,7 @@ jobs:
           && steps.tc.outcome == 'success'
           && steps.tc.outputs.fingerprint != ''
           && steps.tc_cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
             wrt/staging_dir/host
@@ -362,6 +337,17 @@ jobs:
           du -sh .ccache dl staging_dir build_dir 2>/dev/null || true
           echo "======================="
 
+      # ccache 编译后补存：先存那份只是防超时丢 dl/ccache 底子，
+      # 本轮新产生的 ccache 靠这里存，key 带 run_id 避免与先存撞车，
+      # 恢复时 restore-keys 前缀能匹配到。
+      - name: Save ccache Cache
+        if: always() && env.WRT_TEST != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ./wrt/.ccache
+          key: ${{ env.WRT_TARGET }}-deps-${{ hashFiles('Config/*.txt', 'Scripts/Packages.sh') }}-${{ env.WRT_DATE }}-ccache-${{ github.run_id }}
+
       - name: Package Firmware
         run: |
           cd ./wrt/ && mkdir -p ./upload/
@@ -369,7 +355,7 @@ jobs:
           if [[ $WRT_TEST != 'true' ]]; then
             echo "WRT_KVER=$(find ./bin/targets/ -type f -name "*.manifest" -exec grep -oP '^kernel - \K[\d\.]+' {} \; | head -1)" >> $GITHUB_ENV
             echo "WRT_LIST=$(find ./bin/targets/ -type f -name "*.manifest" -exec grep -oP '^luci-(app|theme)[^ ]*' {} \; | sort -u | tr '\n' ' ')" >> $GITHUB_ENV
-            # 只拿镜像和清单，target 自带的 .apk 包不进 Release（单独包下面从 bin/packages 拿）
+            # 只拿镜像和清单，target 自带的 .apk 包不进 Release（OpenClash 用官方包、honk 用独立库，固件只留依赖）
             find ./bin/targets/ -type f ! -name '*.apk' ! -name '*.ipk' ! -path '*/packages/*' -exec cp -f {} ./upload/ \;
             # 文件名带编译日期（北京时间，WRT_DATE=YY.MM.DD-HH.MM）
             for f in ./upload/*.itb ./upload/*.apk ./upload/*.ipk; do
@@ -381,7 +367,7 @@ jobs:
 
       - name: Release Firmware
         if: env.WRT_TEST != 'true'
-        uses: softprops/action-gh-release@master
+        uses: softprops/action-gh-release@68548d16fef1848a358cdd0ebde4a2d4e623b261 # master
         with:
           tag_name: rtl9617c-${{env.WRT_DATE}}
           files: ./wrt/upload/*
