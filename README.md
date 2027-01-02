@@ -5,7 +5,7 @@
 > **这是 `immortalwrt` 分支**：底层 [crysister/rtl9617c-immortalwrt](https://github.com/crysister/rtl9617c-immortalwrt) `master`（ImmortalWrt 系），
 > IPTV v2 等插件为底座作者原生。Release 标签形如 `rtl9617c-immortalwrt-27.01.02-12.41`。
 > 另一分支 `main` 是 lyq1996 的 OpenWrt 底座，配置与本分支一致、只换底层，标签不带后缀。
-> 选哪个：IPTV 用这版略占先；无线修补 lyq1996 更密。两版都可刷，保留配置互刷前先备份。
+> 选哪个：IPTV 用这版略占先；无线新特性 lyq1996 先行、本分支同步跟进。两版都可刷，保留配置互刷前先备份。
 
 源码来自上游 [`crysister/rtl9617c-immortalwrt`](https://github.com/crysister/rtl9617c-immortalwrt)（`master` 分支，ImmortalWrt 底座；`main` 分支则是 lyq1996 的 OpenWrt 底座），仓库骨架参考 [`dhxdltx/Actions-OpenWrt-RTL9617C`](https://github.com/dhxdltx/Actions-OpenWrt-RTL9617C)，文件架构改成和 AX1800Pro 那个项目（`huxuesen/OpenWRT-CI-ipq6000`）差不多：
 
