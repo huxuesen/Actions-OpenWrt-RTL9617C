@@ -30,17 +30,7 @@ UPDATE_PACKAGE() {
 USES_IMMORTAL_LUCI=false
 if grep -qi 'immortalwrt/luci' ../feeds.conf.default; then
 	USES_IMMORTAL_LUCI=true
-	echo "ℹ️ 上游 feeds 使用 immortalwrt/luci（自带 homeproxy / zerotier LuCI）"
-fi
-
-# homeproxy（官方 luci feed 没有，从 immortalwrt/homeproxy 拉界面，
-# 本体 sing-box-tiny 在官方 packages feed）
-if [ "$USES_IMMORTAL_LUCI" = "true" ]; then
-	echo "⏭️ 跳过 homeproxy（immortalwrt/luci feed 已自带）"
-else
-	UPDATE_PACKAGE "luci-app-homeproxy" "immortalwrt/homeproxy" "master" "name"
-	[ -f luci-app-homeproxy/Makefile ] || { echo "::error::luci-app-homeproxy 未拉到"; exit 1; }
-	rm -rf luci-app-homeproxy/.git
+	echo "ℹ️ 上游 feeds 使用 immortalwrt/luci（自带 zerotier LuCI）"
 fi
 
 # luci-app-zerotier（官方 luci 没有，从 immortalwrt/luci 稀疏拉取，

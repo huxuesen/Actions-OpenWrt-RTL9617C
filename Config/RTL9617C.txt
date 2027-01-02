@@ -50,8 +50,10 @@ CONFIG_PACKAGE_zerotier=y
 CONFIG_PACKAGE_luci-app-zerotier=y
 CONFIG_PACKAGE_luci-i18n-zerotier-zh-cn=y
 
+# homeproxy/sing-box 不内置：装 luci-app-homeproxy 时包管理器会
+# 自动拉完整版 sing-box，底层依赖（kmod-tun/inet-diag/ca-bundle）已预置
 # CONFIG_PACKAGE_sing-box is not set
-CONFIG_PACKAGE_sing-box-tiny=y
+# CONFIG_PACKAGE_sing-box-tiny is not set
 
 CONFIG_PACKAGE_gecoosac=y
 CONFIG_PACKAGE_luci-app-gecoosac=y
