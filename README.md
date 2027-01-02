@@ -1,6 +1,11 @@
-# Actions-OpenWrt-RTL9617C
+# Actions-OpenWrt-RTL9617C — main 分支（lyq1996 底座）
 
 用 GitHub Actions 编译 **Realtek RTL9617C（Taurus）** 10G-PON 光猫的 OpenWrt 固件（Linux 6.18），定制版。
+
+> **这是 `main` 分支**：底层 [lyq1996/rtl9617c-openwrt](https://github.com/lyq1996/rtl9617c-openwrt) `refactor`（OpenWrt 系），
+> PON/IPTV 等插件包来自 crysister 的 packages feed。Release 标签形如 `rtl9617c-27.01.02-12.39`。
+> 另一分支 `immortalwrt` 是 crysister 的 ImmortalWrt 底座，配置与本分支一致、只换底层，标签带 `-immortalwrt-`。
+> 选哪个：无线修补 lyq1996 更密；IPTV 插件本体是 crysister 写的、其底座略占先。两版都可刷，保留配置互刷前先备份。
 
 源码来自上游 [`lyq1996/rtl9617c-openwrt`](https://github.com/lyq1996/rtl9617c-openwrt)（`refactor` 分支，内置 `crysister/rtl9617c-packages` 硬件卸载全栈），仓库骨架参考 [`dhxdltx/Actions-OpenWrt-RTL9617C`](https://github.com/dhxdltx/Actions-OpenWrt-RTL9617C)，文件架构改成和 AX1800Pro 那个项目（`huxuesen/OpenWRT-CI-ipq6000`）差不多：
 
