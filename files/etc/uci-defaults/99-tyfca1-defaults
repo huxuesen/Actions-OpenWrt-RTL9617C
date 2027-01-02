@@ -1,5 +1,9 @@
 #!/bin/sh
 # TYFCA1 山东联通默认配置（TYFZA1 不动）
+# 注意：iptv/iptv_mcast 接口与 iptv 防火墙 zone 由 iptv-v2 插件按
+# 下面的 uplink 参数自己生成，这里不要手动建——手动建一套（哪怕
+# 名字不同）会和插件那套在同一 VLAN 上双 DHCP 抢租约，FCC 路由
+# 也同步不进去（2027-01-02 实测踩过）。
 case "$(cat /tmp/sysinfo/board_name 2>/dev/null)" in
 *tyfca1*) ;;
 *) exit 0 ;;
@@ -7,15 +11,8 @@ esac
 uci set network.lan.ipaddr='192.168.0.1'
 uci set network.wan.device='pon0.3145'
 uci set network.wan.metric='10'
-uci set network.IPTV=interface
-uci set network.IPTV.proto='dhcp'
-uci set network.IPTV.device='pon0.2802'
-uci set network.IPTV.defaultroute='0'
-uci set network.IPTV.metric='100'
-uci set network.IPTV.peerdns='0'
-uci set network.MCAST=interface
-uci set network.MCAST.proto='none'
-uci set network.MCAST.device='pon0.80'
+# TR069 插件不管，单独建接口 + 独立 zone（不要叫 iptv，会和插件
+# 生成的 zone 重名并存）
 uci set network.TR069=interface
 uci set network.TR069.proto='dhcp'
 uci set network.TR069.device='pon0.50'
@@ -24,15 +21,17 @@ uci set network.TR069.metric='200'
 uci set network.TR069.peerdns='0'
 uci commit network
 uci add firewall zone
-uci set firewall.@zone[-1].name='iptv'
-uci add_list firewall.@zone[-1].network='IPTV'
-uci add_list firewall.@zone[-1].network='MCAST'
+uci set firewall.@zone[-1].name='tr069'
 uci add_list firewall.@zone[-1].network='TR069'
 uci set firewall.@zone[-1].input='ACCEPT'
 uci set firewall.@zone[-1].output='ACCEPT'
 uci set firewall.@zone[-1].forward='ACCEPT'
-uci add_list firewall.@zone[0].device='tailscale0'
+# tailscale0 进 lan zone：按名字找，不假设 lan 是第几个 zone
+for z in $(uci show firewall | sed -n "s/^firewall\.\(@zone\[[0-9]*\]\)\.name='lan'$/\1/p"); do
+	uci add_list firewall.$z.device='tailscale0'
+done
 uci commit firewall
+# 只写插件参数，接口/zone/5140 实例由插件生成
 uci set rtl9617c_iptv_v2.uplink.mode='l3_fusion'
 uci set rtl9617c_iptv_v2.uplink.l3_enabled='1'
 uci set rtl9617c_iptv_v2.uplink.upstream_vid='2802'
