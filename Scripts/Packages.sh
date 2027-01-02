@@ -134,6 +134,15 @@ fi
 grep -q 'channel = "1.100.0"' "$HONK_PKG/src/rust-toolchain.toml" || { echo "::error::honk stable 工具链版本变了，更新 WRT-CORE"; exit 1; }
 grep -q 'channel = "nightly-2026-10-20"' "$HONK_PKG/src/crates/honk-ebpf/rust-toolchain.toml" || { echo "::error::honk nightly 工具链版本变了，更新 WRT-CORE"; exit 1; }
 
+# epg-sync（山东联通 IPTV 节目单/清单同步，源码在私有研究仓，
+# 这里同步 package 骨架+预编译二进制，Makefile 校验 sha256）
+rm -rf epg-sync luci-app-epg-sync
+cp -r "$GITHUB_WORKSPACE/package/epg-sync" ./
+cp -r "$GITHUB_WORKSPACE/package/luci-app-epg-sync" ./
+[ -f epg-sync/Makefile ] && [ -f epg-sync/epg-sync.bin ] && [ -f luci-app-epg-sync/Makefile ] || { echo "::error::epg-sync package 缺失"; exit 1; }
+(cd epg-sync && sha256sum -c epg-sync.sha256) || { echo "::error::epg-sync 二进制校验失败"; exit 1; }
+echo "✅ 已就绪: epg-sync + luci-app-epg-sync"
+
 echo "=========================================="
 echo "Scripts/Packages.sh 完成"
 echo "=========================================="
