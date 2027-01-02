@@ -10,12 +10,13 @@ return view.extend({
 			fs.read('/var/run/epg-sync.status').catch(function() { return ''; }),
 			fs.read('/www/iptv.m3u').catch(function() { return ''; }),
 			fs.stat('/www/epg.xml').catch(function() { return null; }),
-			fs.stat('/www/iptv.m3u').catch(function() { return null; })
+			fs.stat('/www/iptv.m3u').catch(function() { return null; }),
+			fs.exec('/sbin/logread', ['-e', 'epg-sync']).then(function(r) { return r.stdout || ''; }).catch(function() { return ''; })
 		]);
 	},
 
 	render: function(data) {
-		var status = data[0], playlist = data[1], epgStat = data[2], m3uStat = data[3];
+		var status = data[0], playlist = data[1], epgStat = data[2], m3uStat = data[3], log = data[4] || '';
 		var m, s, o;
 
 		m = new form.Map('epg-sync', _('EPG 同步'),
@@ -143,6 +144,14 @@ return view.extend({
 		o.readonly = true;
 		o.cfgvalue = function() {
 			return playlist ? playlist.split('\n').slice(0, 200).join('\n') : _('尚未生成');
+		};
+		o.write = function() {};
+
+		o = s.option(form.TextValue, '_log', _('运行日志（最近 100 行）'));
+		o.rows = 12;
+		o.readonly = true;
+		o.cfgvalue = function() {
+			return log ? log.trim().split('\n').slice(-100).join('\n') : _('暂无日志');
 		};
 		o.write = function() {};
 
