@@ -6,10 +6,16 @@
 
 return view.extend({
 	load: function() {
-		return fs.read('/var/run/epg-sync.status').catch(function() { return ''; });
+		return Promise.all([
+			fs.read('/var/run/epg-sync.status').catch(function() { return ''; }),
+			fs.read('/www/iptv.m3u').catch(function() { return ''; }),
+			fs.stat('/www/epg.xml').catch(function() { return null; }),
+			fs.stat('/www/iptv.m3u').catch(function() { return null; })
+		]);
 	},
 
-	render: function(status) {
+	render: function(data) {
+		var status = data[0], playlist = data[1], epgStat = data[2], m3uStat = data[3];
 		var m, s, o;
 
 		m = new form.Map('epg-sync', _('EPG 同步'),
@@ -118,6 +124,27 @@ return view.extend({
 				ui.addNotification(null, E('p', _('执行失败: ') + e.message), 'error');
 			});
 		};
+
+		s = m.section(form.NamedSection, 'main', 'epg-sync', _('生成文件预览'));
+		s.anonymous = true;
+
+		o = s.option(form.DummyValue, '_files', _('文件'));
+		o.rawhtml = true;
+		o.cfgvalue = function() {
+			function fmt(st) {
+				if (!st) return _('不存在');
+				return (st.size / 1024).toFixed(1) + ' KiB · ' + new Date(st.mtime * 1000).toLocaleString();
+			}
+			return 'iptv.m3u: ' + fmt(m3uStat) + '<br/>epg.xml: ' + fmt(epgStat);
+		};
+
+		o = s.option(form.TextValue, '_playlist', _('iptv.m3u（前 200 行）'));
+		o.rows = 15;
+		o.readonly = true;
+		o.cfgvalue = function() {
+			return playlist ? playlist.split('\n').slice(0, 200).join('\n') : _('尚未生成');
+		};
+		o.write = function() {};
 
 		return m.render();
 	}

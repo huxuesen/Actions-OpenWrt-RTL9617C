@@ -1,1 +1,1 @@
-{"luci-app-epg-sync":{"description":"Grant access to epg-sync configuration","read":{"file":{"/var/run/epg-sync.status":["read"]},"uci":["epg-sync"]},"write":{"file":{"/usr/bin/epg-sync":["exec"]},"ubus":{"service":["list"]},"uci":["epg-sync"]}}}
+{"luci-app-epg-sync":{"description":"Grant access to epg-sync configuration","read":{"file":{"/var/run/epg-sync.status":["read"],"/www/iptv.m3u":["read"],"/www/epg.xml":["read"]},"uci":["epg-sync"]},"write":{"file":{"/usr/bin/epg-sync":["exec"]},"ubus":{"service":["list"]},"uci":["epg-sync"]}}}
