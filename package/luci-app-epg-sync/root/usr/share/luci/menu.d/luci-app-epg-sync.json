@@ -1,0 +1,1 @@
+{"admin/services/epg-sync":{"action":{"path":"epg-sync/config","type":"view"},"depends":{"acl":["luci-app-epg-sync"],"uci":{"epg-sync":true}},"order":60,"title":"EPG 同步"}}

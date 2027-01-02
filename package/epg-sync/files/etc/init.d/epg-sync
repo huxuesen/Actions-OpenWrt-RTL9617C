@@ -1,0 +1,31 @@
+#!/bin/sh /etc/rc.common
+# epg-sync: 启用后安装每日 cron；填好参数保存即生效。
+START=99
+
+CRON_MARK="# epg-sync"
+
+start() {
+	local enabled cron_time
+	config_load epg-sync
+	config_get enabled main enabled 0
+	config_get cron_time main cron_time '45 6 * * *'
+	# 先清旧条目
+	sed -i "/$CRON_MARK/d" /etc/crontabs/root 2>/dev/null
+	if [ "$enabled" = "1" ]; then
+		echo "$cron_time /usr/bin/epg-sync $CRON_MARK" >> /etc/crontabs/root
+		/etc/init.d/cron restart >/dev/null 2>&1
+		logger -t epg-sync "已启用，cron: $cron_time"
+	else
+		/etc/init.d/cron restart >/dev/null 2>&1
+		logger -t epg-sync "未启用"
+	fi
+}
+
+stop() {
+	sed -i "/$CRON_MARK/d" /etc/crontabs/root 2>/dev/null
+	/etc/init.d/cron restart >/dev/null 2>&1
+}
+
+restart() {
+	start
+}
