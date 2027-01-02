@@ -4,15 +4,12 @@
 # 平台专属包（PON/PE/QoS/FXS/FTTR 等）在 RTL9617C.txt，不要放这里。
 # =========================================================================
 
-# OpenClash（vernesong/OpenClash dev，Scripts/Packages.sh 钉提交拉取）
-# 2026-12-31 用户决定：和 honk 一样不内置，编单独包附在 Release 里，
-# 刷完自己装、后期换版本自由。INCLUDE_CORE 把 Mihomo 内核打进单独包。
+# OpenClash 不内置、不自编：刷完装官方 apk，固件只留依赖环境。
 # 依赖全部显式 =y 内置（=m 的包其依赖默认也只编 =m，不显式写就进不了固件，
 # 后装时源里未必有同内核版本的 kmod）：dnsmasq-full 在 RTL9617C.txt 里
 # 已切好（DHCPv6 关、ipset/nftset 开），curl/ca-bundle/ip-full/kmod-tun/
 # kmod-inet-diag/kmod-nft-tproxy/luci-compat 也在那边，这里补齐其余并复述关键项。
 # CONFIG_PACKAGE_luci-app-openclash is not set
-CONFIG_LUCI_APP_OPENCLASH_INCLUDE_CORE=y
 CONFIG_PACKAGE_ruby=y
 CONFIG_PACKAGE_ruby-yaml=y
 CONFIG_PACKAGE_unzip=y
@@ -28,11 +25,10 @@ CONFIG_PACKAGE_luci-compat=y
 # CONFIG_RUBY_ENABLE_YJIT is not set
 # CONFIG_RUBY_ENABLE_ZJIT is not set
 
-# honk（daeuniverse/honk v0.1.0-beta.7，eBPF 透明代理，early alpha）
-# 2026-12-18 用户决定：不内置进固件，编成单独包附在 Release 里，
-# 刷完用 LuCI 的 IPK/APK 安装器自己装。=m 仍会参与编译产出 .apk。
+# honk 不内置、不自编：刷完装独立库 huxuesen/honk-openwrt 的 apk，
+# 固件只留 BTF 与 kmod 依赖环境。
 # 内核 BTF 与 kmod 依赖必须内置（后装不了），下面保持 =y。
-# feed 由 Scripts/Feeds.sh 钉提交接入，源码由 Scripts/Packages.sh 检出。
+# daeuniverse feed 由 Scripts/Feeds.sh 钉提交接入（只为 vmlinux-btf-builtin）。
 # 内核 BTF 开关在 Scripts/function.sh 的 cat_ebpf_config() 里追加。
 # vmlinux-btf-builtin 是空包，满足 honk 对 vmlinux-btf 的依赖；
 # 不要选真的 vmlinux-btf，它要另外传 BTF 文件进来，构建会失败。

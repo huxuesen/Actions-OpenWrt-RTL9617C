@@ -12,11 +12,11 @@
   Cache-Clean.yml   手动清理 Actions 缓存
 Config/
   RTL9617C.txt      平台配置（目标机型 + PON/PE/QoS/FXS/FTTR 等原生套件）
-  GENERAL.txt       通用插件（OpenClash / honk / Tailscale）
+  GENERAL.txt       通用配置（OpenClash/honk 依赖环境、Tailscale）
 Scripts/
   Feeds.sh          feeds update 前接入额外 feed（daeuniverse/FTTR/IPK安装器/小游戏）
-  Packages.sh       feeds install 后拉插件（zerotier/gecoosac/OpenClash/honk源码）
-  Handles.sh        拉完包后的修复（OpenClash CORE_ARCH、rust ci-llvm）
+  Packages.sh       feeds install 后拉插件（zerotier/gecoosac/MaoFan/epg-sync）
+  Handles.sh        拉完包后的修复（rust ci-llvm、musl-fts libtool）
   Settings.sh       默认值定制（LAN/主机名/时区/Wi-Fi/主题）
   function.sh       generate_config 合成 .config + eBPF/BTF 配置
   Validate.sh       defconfig 后硬校验必选包与关键开关
@@ -34,7 +34,7 @@ Scripts/
 | 主机名 | `RTL9617C` |
 | Wi-Fi 2.4G | `WiFi-4G`（WPA2-PSK，密码见 workflow） |
 | Wi-Fi 5G | `WiFi-5G`（WPA2-PSK，密码同上） |
-| 主题 | Argon（上游默认，先不改） |
+| 主题 | MaoFan |
 | 时区 | Asia/Shanghai |
 | 登录密码 | 无（首次登录自己设） |
 
@@ -42,8 +42,8 @@ Scripts/
 
 ## 内置插件（在上游组合基础上加的）
 
-- **OpenClash**（0.48.027，带 Mihomo 内核）：不内置，单独包附在 Release，刷完用 LuCI 的 IPK/APK 安装器自己装，后期换版本不用重编固件。依赖（dnsmasq-full、ruby、curl、kmod-tun 等）已全部内置；dnsmasq-full 的 DHCPv6 已关（DHCPv6/RA 继续由 odhcpd 管，避免抢端口）。
-- **honk**（v0.1.0-beta.7，eBPF 透明代理，early alpha）：不内置，编成单独包附在 Release 里，刷完用 LuCI 的 IPK/APK 安装器装 honk + luci-app-honk + luci-lib-daeuniverse（内核 BTF 和 kmod 依赖已内置）。装好默认不启动，写好 `/etc/honk/config.dae` 后 `uci set honk.config.enabled=1 && uci commit honk && /etc/init.d/honk start`，面板在 native API 的 `/ui`。
+- **OpenClash**：不内置、不随 Release 附带，刷完装官方 apk；依赖（dnsmasq-full、ruby、curl、kmod-tun 等）已全部内置，dnsmasq-full 的 DHCPv6 已关（DHCPv6/RA 由 odhcpd 管）。
+- **honk**：不内置、不随 Release 附带，刷完装独立库 [huxuesen/honk-openwrt](https://github.com/huxuesen/honk-openwrt) 的 apk（内核 BTF 和 kmod 依赖已内置）。装好默认不启动，写好 `/etc/honk/config.dae` 后启用，面板在 native API 的 `/ui`。
 - **Tailscale**（本体 + 社区 LuCI 界面）：刷完自己 `tailscale up` 登录，默认不加入任何 tailnet。
 
 上游原有的 PON/PE/QoS-v2/FXS+H.248/FTTR/IPTV v2、zerotier、frpc、gecoosac、filebrowser、IPK 安装器等都保留。
