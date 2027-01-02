@@ -30,10 +30,10 @@ Scripts/
 
 | 项目 | 值 |
 |---|---|
-| LAN 地址 | `10.0.0.1/24`（管理页 http://10.0.0.1/） |
+| LAN 地址 | `10.0.0.1/24`（TYFCA1 专属预置为 `192.168.0.1/24`） |
 | 主机名 | `RTL9617C` |
-| Wi-Fi 2.4G | `WiFi-4G`（WPA2-PSK，密码见 workflow） |
-| Wi-Fi 5G | `WiFi-5G`（WPA2-PSK，密码同上） |
+| Wi-Fi 2.4G | `WiFi-4G`（WPA2/WPA3 Mixed，密码走 Secret） |
+| Wi-Fi 5G | `WiFi-5G`（WPA2/WPA3 Mixed，密码同上） |
 | 主题 | MaoFan |
 | 时区 | Asia/Shanghai |
 | 登录密码 | 无（首次登录自己设） |
@@ -52,7 +52,7 @@ Scripts/
 
 Actions 页面选 **RTL9617C** → Run workflow：
 
-- **PROFILE**：默认 `all`，全部机型一起编；也可以只选自己那台，编得快一点。
+- **PROFILE**：默认 TYFZA1+TYFCA1 双机型一起编；`all` 为全部机型，也可以只选自己那台。
 - **PACKAGE**：临时增减插件包的配置行（可选）。
 - **TEST**：只输出配置文件不编译（检查配置用）。
 
