@@ -15,7 +15,7 @@ Config/
   GENERAL.txt       通用插件（OpenClash / honk / Tailscale）
 Scripts/
   Feeds.sh          feeds update 前接入额外 feed（daeuniverse/FTTR/IPK安装器/小游戏）
-  Packages.sh       feeds install 后拉插件（homeproxy/zerotier/gecoosac/OpenClash/honk源码）
+  Packages.sh       feeds install 后拉插件（zerotier/gecoosac/OpenClash/honk源码）
   Handles.sh        拉完包后的修复（OpenClash CORE_ARCH、rust ci-llvm）
   Settings.sh       默认值定制（LAN/主机名/时区/Wi-Fi/主题）
   function.sh       generate_config 合成 .config + eBPF/BTF 配置
@@ -46,7 +46,7 @@ Scripts/
 - **honk**（v0.1.0-beta.7，eBPF 透明代理，early alpha）：不内置，编成单独包附在 Release 里，刷完用 LuCI 的 IPK/APK 安装器装 honk + luci-app-honk + luci-lib-daeuniverse（内核 BTF 和 kmod 依赖已内置）。装好默认不启动，写好 `/etc/honk/config.dae` 后 `uci set honk.config.enabled=1 && uci commit honk && /etc/init.d/honk start`，面板在 native API 的 `/ui`。
 - **Tailscale**（本体 + 社区 LuCI 界面）：刷完自己 `tailscale up` 登录，默认不加入任何 tailnet。
 
-上游原有的 PON/PE/QoS-v2/FXS+H.248/FTTR/IPTV v2、homeproxy、zerotier、frpc、gecoosac、filebrowser、IPK 安装器等都保留。
+上游原有的 PON/PE/QoS-v2/FXS+H.248/FTTR/IPTV v2、zerotier、frpc、gecoosac、filebrowser、IPK 安装器等都保留。
 
 ## 怎么编
 
@@ -63,5 +63,5 @@ Actions 页面选 **RTL9617C** → Run workflow：
 ## 说明
 
 - Wi-Fi 密码走仓库 Secret `WRT_WORD`，不写进仓库；fork 后自己在 Settings → Secrets 里设。
-- OpenClash / honk / homeproxy 三个代理不要同时启用，选一个开。
+- OpenClash / honk 不要同时启用，选一个开。homeproxy 不内置，需要时自行安装 luci-app-homeproxy，包管理器会自动拉完整版 sing-box。
 - 工具链和下载有缓存，第一次冷编译约 2~4 小时，后续会快一些。

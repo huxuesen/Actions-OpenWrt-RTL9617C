@@ -17,7 +17,6 @@ luci-app-frpc
 frpc
 luci-app-zerotier
 zerotier
-sing-box-tiny
 luci-app-gecoosac
 gecoosac
 openssl-util
@@ -28,6 +27,8 @@ kmod-nft-tproxy
 kmod-wireguard
 kmod-tcp-bbr
 !sing-box
+!sing-box-tiny
+!luci-app-homeproxy
 !luci-app-airoha-npu
 !luci-app-rtl9617c-qos
 luci-i18n-rtl9617c-pon-zh-cn
